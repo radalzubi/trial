@@ -42,7 +42,8 @@ class Driver:
         finally:
             con.close()
 
-    def start(self, port):
+    def start(self, port, page=None):
+        self.prefix = "offline-" if page else ""
         self.downloads = TemporaryDirectory(prefix="browser-check-")
         options = {
             "args": [
@@ -86,7 +87,25 @@ class Driver:
                 "params": {"behavior": "allow", "downloadPath": self.downloads.name},
             },
         )
-        self.command("/url", {"url": f"http://{HOST}:{port}/"})
+        if page:
+            self.command("/goog/cdp/execute", {"cmd": "Network.enable", "params": {}})
+            self.command(
+                "/goog/cdp/execute",
+                {
+                    "cmd": "Network.emulateNetworkConditions",
+                    "params": {
+                        "offline": True,
+                        "latency": 0,
+                        "downloadThroughput": 0,
+                        "uploadThroughput": 0,
+                    },
+                },
+            )
+            self.command("/url", {"url": page.resolve().as_uri()})
+            if self.inspect("return navigator.onLine || location.protocol !== 'file:'"):
+                raise AssertionError("Expected the offline file edition")
+        else:
+            self.command("/url", {"url": f"http://{HOST}:{port}/"})
 
     def inspect(self, script, *args):
         return self.command("/execute/sync", {"script": script, "args": args})
@@ -150,6 +169,7 @@ class Driver:
         actual, page = self.inspect(
             "return [innerWidth,document.documentElement.scrollWidth]"
         )
+        name = self.prefix + name
         file = OUTPUT / f"{self.width}-{name}.png"
         file.write_bytes(base64.b64decode(self.command("/screenshot"), validate=True))
         print(f"Checked {name} at {actual}px, document {page}px", flush=True)
@@ -162,12 +182,7 @@ class Driver:
                     "params": {"format": "jpeg", "quality": 86},
                 },
             )["data"]
-            print(f"::group::Public preview {self.width}-{name}")
-            for offset in range(0, len(data), 3072):
-                print(
-                    f"preview/{self.width}/{name}/{offset} {data[offset : offset + 3072]}"
-                )
-            print("::endgroup::")
+            file.with_suffix(".jpg").write_bytes(base64.b64decode(data, validate=True))
         if actual != self.width or page > actual + 1:
             raise AssertionError("Unexpected viewport or horizontal overflow")
 
@@ -199,8 +214,14 @@ def live(process, port):
     raise RuntimeError(f"Cannot start loopback service {port}")
 
 
-def check(port, exercise):
+def check(port, exercise, *, edition=None):
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    pages = [None]
+    if edition:
+        name, build = edition
+        path = OUTPUT.parent / (name + ".html")
+        path.write_text(build(), encoding="utf-8")
+        pages.append(path)
     with socket.socket() as sock:
         sock.bind((HOST, 0))
         driver_port = sock.getsockname()[1]
@@ -212,10 +233,10 @@ def check(port, exercise):
         ]:
             services.append(subprocess.Popen(args, cwd=ROOT))
             live(services[-1], endpoint)
-        for width in (1440, 390):
+        for page, width in [(p, w) for p in pages for w in (1440, 390)]:
             driver = Driver(driver_port, width)
             try:
-                driver.start(port)
+                driver.start(port, page)
                 exercise(driver)
                 driver.check_console()
             except Exception:

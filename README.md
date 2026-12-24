@@ -1,5 +1,7 @@
 # Trial
 
+[![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
+
 **Should a new invoice check ship to both customers?** One order has 96 units billed and only 95 received. North must hold the line. South allows early billing. Requiring the receipt fixes three mistakes at North and introduces three at South.
 
 Trial runs both workflow versions against separate copies of a synthetic ERP, reopens the records after each run and produces a release decision for each distributor. You can challenge the rubric and inspect exactly which downstream effects changed.
@@ -10,6 +12,10 @@ Trial runs both workflow versions against separate copies of a synthetic ERP, re
 | South | 9/9 → 6/9 | $0 → $42 | [Block the change. Keep order-only in the sandbox.](checks/south.md) |
 
 The costs use adjustable assumptions. All records and customers are fictional. [Inspect the original verdict](checks/release.json) or [compare every benchmark](checks/reference.json).
+
+![One change fixes three North cases and breaks three South cases. The selected case shows a one-unit shortage.](docs/desktop.jpg)
+
+[Phone layout](docs/mobile.jpg) · [Browser checks](#browser-checks)
 
 ## Start here
 
@@ -134,3 +140,9 @@ The first reviewer changed an order's approval after the worker had committed. T
 [τ-bench](https://arxiv.org/abs/2406.12045) and [Sierra](https://sierra.ai/blog/benchmarking-ai-agents) motivated final-state checks and repeated trials. [Sola](https://www.sola.ai/articles/world-model-generator/figures-research.html) demonstrates a broader simulation strategy. [AWS idempotency guidance](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html) informs duplicate handling. Trial's commercial hypothesis is narrower. An ERP implementation partner might pay for customer-specific release evidence and rollback guidance.
 
 Ask one partner to bring two redacted past changes and adjudicate exceptions before seeing any scores. Compare missed regressions, false alarms, review minutes and rollback usefulness with their existing acceptance tests. Offer the next change as a paid review only if this finds a material issue or saves review time. No operator approval, outreach, deployment or demand validation has occurred.
+
+## Browser checks
+
+Chrome opens the South brief, reverses a saved decision, inspects a worker crash and a manual hold, imports the North workflow and reproduces its downloaded verdict.
+
+Run `python3 -B -S browser_check.py` in an isolated checkout with Chrome and a matching ChromeDriver on your path. Stop any previous instance first. The test starts its own loopback process, checks 1440 and 390 pixel viewports and saves captures under `dist/browser/`. A phone viewport in headless Chrome does not establish physical device compatibility.
