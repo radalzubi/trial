@@ -193,6 +193,12 @@ function invoice(row) {
     Math.abs(gap) + (Math.abs(gap)===1?" unit":" units") + (gap<0?" short of bill":" over bill");
   $("paper").replaceChildren(top, el("h2","",pretty(row)), d, el("p","gap " + (gap<0?"negative":""),text));
 }
+// Historical replay IDs cover the original SQLite reason text. Explain that
+// two-way matching skips a quantity comparison but still requires known counts.
+function describe(text) {
+  return text.replace("Receipt quantity is optional.",
+    "Receipt and returns must be known. Only the order sets the billing limit.");
+}
 function timeline(detail) {
   $("event-list").replaceChildren();
   for (const [name, saved] of Object.entries(detail)) {
@@ -202,7 +208,7 @@ function timeline(detail) {
     const list = el("ol");
     for (const e of saved.events) {
       const li = el("li",["manual","denied","lost_ack"].includes(e.kind)?"alert":"");
-      li.append(el("span","mono","D"+pad(e.day)+" · "+e.id+" · "+spaced(e.kind)),document.createTextNode(e.detail));
+      li.append(el("span","mono","D"+pad(e.day)+" · "+e.id+" · "+spaced(e.kind)),document.createTextNode(describe(e.detail)));
       list.append(li);
     }
     log.append(list);
@@ -228,7 +234,7 @@ function trace(row, detail) {
   const tag = row.recovered ? "Worker recovered" : row.manual ? "Manual hold" :
     row.denied ? "Blocked request" : letters[style(row)];
   const top = el("div","mono","Saved decision · "+tag);
-  trace.replaceChildren(top,el("h2","",outcome),el("p","",detail.candidate.reason +
+  trace.replaceChildren(top,el("h2","",outcome),el("p","",describe(detail.candidate.reason) +
     (reason && reason!==detail.candidate.reason ? " "+reason : "")),triplet);
   if (row.dispute) trace.append(el("p","outcome","Frozen answer "+row.frozen+" · "+row.dispute.reason));
   const ops = el("div","run-ops");
@@ -250,7 +256,7 @@ async function replay() {
   region.setAttribute("role","status");
   if (alt.blocked) region.append(el("p","",alt.blocked));
   else region.append(el("strong","",cap(alt.field)+" "+alt.before+" → "+alt.after+" · "+cap(alt.recorded)),
-    el("p","",alt.reason+" Smallest one-field change"+
+    el("p","",describe(alt.reason)+" Smallest one-field change"+
       (state.config.agent==="nearest"?" within 8 units":"")+". Fresh ERP record "+short(alt.fingerprint)+". The scored case is unchanged."));
   $("trace").append(region);
   region.scrollIntoView({block:"nearest"});

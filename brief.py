@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from local_server import decode
-from trial import reproduce, totals
+from trial import replay_report, rollback_instruction, totals
 
 AGENTS = {
     "workflow": "Order and net receipts",
@@ -84,20 +84,6 @@ def _verified_brief(report, tenant):
         else "No difference"
     )
     disputed = sum(bool(r["dispute"]) for r in rows)
-    frozen_misses = [r["id"] for r in rows if r["baseline"] != r["frozen"]]
-    # A challenged label must never turn an unsafe fallback into a safe one.
-    if frozen_misses:
-        restore = (
-            "Route this check to a person. Restoring order-only would repeat "
-            f"{len(frozen_misses)} original errors."
-        )
-    elif disputed or entry["manual"]:
-        restore = "Keep automation paused until manual holds and disputed labels are resolved."
-    else:
-        restore = (
-            "The order-only baseline passed every original case here. Restore it in the "
-            "sandbox and verify the affected records before any further trial."
-        )
     verdict = "Blocked" if entry["decision"] == "block" else "Fixture pass"
     decision = (
         "Keep this candidate disabled. Resolve the open items and rerun both forks."
@@ -123,7 +109,7 @@ def _verified_brief(report, tenant):
     work.sort(key=lambda x: x["priority"])
     tasks = [
         "Pause candidate writes. Compare each committed order ID with the outbox before retrying.",
-        restore,
+        rollback_instruction(entry),
         "Resolve every flagged case. Run the frozen set again and retain the new replay ID.",
     ]
     result = dict(
@@ -230,9 +216,7 @@ def current_brief(run, tenant):
 def saved_brief(payload, tenant):
     if type(payload) is not bytes or len(payload) > 131072:
         raise ValueError("Expected a verdict file up to 128 KiB")
-    report = decode(payload)
-    reproduce(report)
-    return _verified_brief(report, tenant)
+    return _verified_brief(replay_report(decode(payload)), tenant)
 
 
 if __name__ == "__main__":

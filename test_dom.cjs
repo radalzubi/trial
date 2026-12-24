@@ -68,6 +68,8 @@ async function main(){
   assert.match(body("#cards"),/3 regressed/);
   assert.match(body("#trace"),/Unnecessary hold/);
   assert.match(body("#paper"),/One unit short/);
+  assert.match(body("#event-list"),/Receipt and returns must be known/);
+  assert.doesNotMatch(body("#event-list"),/Receipt quantity is optional/);
   if(process.env.DOM_AXE) await require("./accessibility.cjs")(dom,__dirname,"review screen 1");
   await click(".card.active .brief-open");
   assert.match(body("#brief-title"),/South release review/);

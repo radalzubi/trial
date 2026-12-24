@@ -21,7 +21,7 @@ from time import perf_counter
 from agents import nearest
 from fixtures import ROOT, TENANTS, load
 from local_server import decode
-from trial import PRICES, Trial, reproduce, configure
+from trial import PRICES, Trial, replay_report, reproduce, configure
 
 REPEATS = 3
 POLICY_SEEDS = (731, 732, 733, 734, 735)
@@ -186,9 +186,14 @@ if __name__ == "__main__":
             parser.error("Report exceeds 128 KiB")
         try:
             report = decode(raw)
-            original = reproduce(report)
+            rebuilt = replay_report(report)
         except (AttributeError,KeyError,TypeError,ValueError,RecursionError,PermissionError):
             parser.error("Invalid report or replay diverged from the original evidence")
-        print(json.dumps(dict(status="reproduced", replay_id=original)))
+        receipt = dict(status="reproduced", replay_id=rebuilt["replay_id"])
+        if "rollback_version" not in report:
+            receipt.update(status="reproduced_with_revised_rollback",
+                           warning="Discard the obsolete rollback text in this file.",
+                           rollback=rebuilt["rollback"])
+        print(json.dumps(receipt))
     else:
         print(json.dumps(audit(), indent=2))

@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import tempfile
 from time import perf_counter
+import warnings
 
 from agents import Action, Line, reference, nearest
 import contract
@@ -18,6 +19,13 @@ import fixtures
 import qwen
 
 VERSION = "trial.1"
+ROLLBACK_VERSION = 2
+# Historical bytes for exact evidence verification only. Never present these as advice.
+_LEGACY_ROLLBACK = (
+    "Disable this candidate in the sandbox. Restore the two-way baseline only for "
+    "South. Route North to manual review because the baseline can falsely clear shortages. "
+    "Reconcile committed IDs before any retry."
+)
 PRICES = {"false_clear": 250, "needless_hold": 14}
 REASONS = ("Different customer terms", "Missing supporting document", "Incorrect reference label")
 CAPTURES = {"public": "2a4e21810534ab94592535a01896124d3243c1038a6cf61aca6345239d934416",
@@ -101,6 +109,30 @@ def totals(rows, branch, prices, label="expected"):
     return {"correct": kinds.count("correct"), "false_clears": kinds.count("false_clear"),
             "needless_holds": kinds.count("needless_hold"),
             "cost": sum(prices.get(kind, 0) for kind in kinds)}
+
+
+def rollback_instruction(entry):
+    """A favorable regrade cannot make an unsafe fallback safe."""
+    rows = entry["rows"]
+    misses = sum(row["baseline"] != row["frozen"] for row in rows)
+    if misses:
+        return (
+            "Route this check to a person. Restoring order-only would repeat "
+            f"{misses} original {'error' if misses == 1 else 'errors'}."
+        )
+    if entry["manual"] or any(row["dispute"] for row in rows):
+        return "Keep automation paused until manual holds and disputed labels are resolved."
+    return (
+        "The order-only baseline passed every original case here. Restore it in the "
+        "sandbox and verify the affected records before any further trial."
+    )
+
+
+def _rollback(results):
+    instructions = ["Pause candidate writes. Compare each committed order ID with the outbox before retrying."]
+    for tenant, entry in results.items():
+        instructions.append(f"{tenant.title()} — {rollback_instruction(entry)}")
+    return "\n".join(instructions)
 
 
 class Trial:
@@ -293,13 +325,12 @@ class Trial:
         review.pop("timing_ms")
         return dict(schema=VERSION, scope="Synthetic quantity release rehearsal only",
                     **review, rubric_changes=deepcopy(self.challenges),
-                    rollback="Disable this candidate in the sandbox. Restore the two-way baseline only for "
-                    "South. Route North to manual review because the baseline can falsely clear shortages. "
-                    "Reconcile committed IDs before any retry.",
+                    rollback_version=ROLLBACK_VERSION, rollback=_rollback(review["results"]),
                     unresolved="Independent operator adjudication and a supervised pilot remain outstanding.")
 
 
-def reproduce(report):
+def replay_report(report):
+    """Check every field of the submitted format. Always return current guidance."""
     if type(report) is not dict or report.get("schema") != VERSION:
         raise ValueError("Unsupported release report")
     with Trial(report["config"]) as run:
@@ -307,6 +338,23 @@ def reproduce(report):
         for tenant, changes in report["rubric_changes"].items():
             for key, item in changes.items():
                 run.challenge(tenant, key, item["expected"], item["reason"])
-        if fixtures.digest(run.export()) != fixtures.digest(report):
+        rebuilt = run.export()
+        expected = rebuilt
+        if "rollback_version" not in report:
+            # Earlier exports had one fixed message, even for single-tenant imports.
+            # Only accept that exact historical format and never return its message.
+            expected = dict(rebuilt, rollback=_LEGACY_ROLLBACK)
+            del expected["rollback_version"]
+        if fixtures.digest(expected) != fixtures.digest(report):
             raise ValueError("Release report does not match replay")
-        return run.replay_id
+        return rebuilt
+
+
+def reproduce(report):
+    rebuilt = replay_report(report)
+    if "rollback_version" not in report:
+        warnings.warn(
+            "Evidence reproduced. Discard the obsolete rollback text and use replay_report() "
+            "for current instructions.", UserWarning, stacklevel=2
+        )
+    return rebuilt["replay_id"]

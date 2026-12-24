@@ -471,6 +471,7 @@
     "north": {},
     "south": {}
   },
-  "rollback": "Disable this candidate in the sandbox. Restore the two-way baseline only for South. Route North to manual review because the baseline can falsely clear shortages. Reconcile committed IDs before any retry.",
+  "rollback_version": 2,
+  "rollback": "Pause candidate writes. Compare each committed order ID with the outbox before retrying.\nNorth \u2014 Route this check to a person. Restoring order-only would repeat 3 original errors.\nSouth \u2014 The order-only baseline passed every original case here. Restore it in the sandbox and verify the affected records before any further trial.",
   "unresolved": "Independent operator adjudication and a supervised pilot remain outstanding."
 }

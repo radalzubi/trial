@@ -50,7 +50,9 @@ python3 -B brief.py checks/release.json --tenant south
 python3 -B brief.py checks/release.json --tenant north
 ```
 
-The CLI rebuilds and compares the entire verdict before rendering. A modified verdict or a distributor outside the file's scope fails verification. A suggested rollback is a checklist for a human. Trial never deploys or rolls back a system.
+The CLI rebuilds and compares the entire verdict before rendering. A modified verdict or a distributor outside the file's scope fails verification. The JSON export and Markdown brief use the same per-customer check. Order-only can resume in the sandbox only if it matched the original labels and there are no manual holds or disputes. A challenged score cannot erase the original risk. The earlier format carried fixed advice even for untested customers. Replaying an exact legacy file verifies its evidence, warns about obsolete text and supplies revised instructions. New reports include `rollback_version` 2. The UI explains that two-way matching requires known counts but only compares against the order. The original SQLite reason codes stay unchanged for reproducible replay IDs.
+
+A suggested rollback is a checklist for a human. Trial never deploys or rolls back a system.
 
 ## Review a workflow without Imprint
 
