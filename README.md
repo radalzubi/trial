@@ -2,6 +2,10 @@
 
 [![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
 
+**[Try Trial in your browser](https://rad-alzubi.snugcactus.chatgpt.site/trial/)**
+
+The browser rescores captured SQLite runs. Run the Python app below to execute fresh transactions. [Test the limits of a fixed allowance](EXTERNAL.md) on examples adapted from Oracle and Microsoft.
+
 **Should a new invoice check ship to both customers?** One order has 96 units billed and only 95 received. North must hold the line. South allows early billing. Requiring the receipt fixes three mistakes at North and introduces three at South.
 
 Trial runs both workflow versions against separate copies of a synthetic ERP, reopens the records after each run and produces a release decision for each distributor. You can challenge the rubric and inspect exactly which downstream effects changed.
