@@ -75,6 +75,19 @@
  </details>
 </main>
 <footer class="wrap"><span class="mono" id="stamp">Trial · Local only</span><button id="clear" class="textbtn">Erase session</button></footer>
+<dialog id="brief-dialog" aria-labelledby="brief-title">
+ <div class="brief-head">
+  <span class="mono">Release brief · Simulation</span>
+  <button type="button" class="boundary cancel">Close</button>
+ </div>
+ <h2 id="brief-title" tabindex="-1">Release review</h2>
+ <div id="brief-body"></div>
+ <div class="brief-actions">
+  <p class="error" role="alert" hidden></p>
+  <button id="save-brief" class="solid" type="button">Save Markdown</button>
+  <span class="limits">Selected distributor only. Keep the full verdict JSON locally for replay.</span>
+ </div>
+</dialog>
 <dialog id="import-dialog" aria-labelledby="import-title">
  <form id="import-form">
   <span class="mono">Local sandbox</span>

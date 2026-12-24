@@ -167,3 +167,39 @@ form .buttons{justify-content:flex-end}
   #matrix button{max-width:100%;white-space:normal}.summary-row h2{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* The export belongs to exactly one distributor, even in a two-fork run. */
+.brief-links,.brief-head,.brief-banner,.brief-actions{display:flex;gap:12px;align-items:center}
+.card-top .brief-open{font-size:13px;letter-spacing:0;font-weight:550;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+#brief-dialog{width:640px;max-width:94vw;padding:0;overscroll-behavior:contain}
+.brief-head{justify-content:space-between;padding:18px 24px 8px}
+#brief-title{padding:0 24px 5px;letter-spacing:-.035em;font-size:28px}
+#brief-body{padding:0 24px 18px}
+#brief-body h3{font-size:17px;letter-spacing:-.02em;margin:21px 0 9px}
+#brief-body .mono{overflow-wrap:anywhere}
+.brief-banner{margin:14px 0;line-height:1.4;font-size:15px}
+.brief-banner .chip{flex-shrink:0}
+.brief-stats{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:14px;background:var(--paper);border-radius:10px;padding:14px;margin-bottom:10px}
+.brief-stats strong{display:block;font-size:14px;line-height:1.45;margin-top:5px;font-variant-numeric:tabular-nums}
+.brief-tasks{padding-left:20px;line-height:1.45;font-size:14px}
+.brief-tasks li{margin-bottom:7px;padding-left:4px}
+.brief-tasks li::marker{color:var(--sub);font:12px var(--mono)}
+.brief-case{display:grid;grid-template-columns:1fr 2fr;gap:4px 10px;width:100%;font-size:14px;font-weight:400;line-height:1.45;text-align:left;padding:12px 0;border-top:1px solid var(--rule);border-radius:0}
+.brief-case strong{text-decoration:underline;text-underline-offset:3px}
+.brief-case:hover{background:var(--paper)}
+.brief-case .limits{grid-column:2;color:var(--sub)}
+.brief-cases{margin-bottom:15px}
+.frozen-note{margin-top:9px;padding:10px;border-radius:5px;background:#f1eafb;color:#542887;font-size:14px}
+.brief-actions{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--rule);padding:14px 24px;flex-wrap:wrap}
+.brief-actions .error{width:100%}
+.brief-actions span{flex:1 1 150px;color:var(--sub);line-height:1.4}
+@media(max-width:560px){
+  .brief-head,#brief-body,#brief-title,.brief-actions{padding-inline:15px}
+  .brief-links{gap:8px}
+  .card-top .brief-open{font-size:12px;min-height:38px}
+  .brief-stats{grid-template-columns:1fr 1fr;gap:8px}
+  .brief-stats>div:last-child{grid-column:1/-1}
+  .brief-case{display:flex;flex-direction:column}
+  .brief-banner{align-items:flex-start;flex-direction:column;gap:7px}
+  .brief-actions span{font-size:12px}
+}

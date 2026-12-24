@@ -6,6 +6,7 @@ from threading import RLock, Timer
 import secrets
 from time import monotonic
 from trial import Trial, configure
+from brief import current_brief
 from local_server import TTL, serve
 
 _SESSIONS = OrderedDict()
@@ -59,6 +60,8 @@ def dispatch(path, data, session):
             return {"forgotten": True}
         if path == "/api/export" and not fields:
             return run.export()
+        if path == "/api/brief" and fields == {"tenant"}:
+            return current_brief(run, data["tenant"])
         if path == "/api/price" and fields == {"prices"}:
             run.prices_from(data["prices"])
         elif path == "/api/challenge" and fields == {"tenant", "key", "expected", "reason"}:

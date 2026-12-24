@@ -149,9 +149,12 @@ function cards() {
   $("cards").replaceChildren();
   for (const [t,r] of Object.entries(state.results)) {
     const card = el("article", "card" + (t===scope?" active":""));
+    const brief = button("Release brief", "brief-open", () => work(() => openBrief(t)), "Release brief for "+cap(t));
+    brief.setAttribute("aria-haspopup","dialog");
     const top = rowBox("card-top",
       button(cap(t), "", () => selectCase(t,preferred(r).id,mobile()), "Show " + cap(t) + " cases"),
-      el("span", "chip " + (r.decision === "block" ? "block" : "pass"), r.decision === "block" ? "Blocked" : "Fixture pass"));
+      rowBox("brief-links", brief,
+        el("span", "chip " + (r.decision === "block" ? "block" : "pass"), r.decision === "block" ? "Blocked" : "Fixture pass")));
     const score = el("div","score");
     score.setAttribute("aria-label",r.baseline.correct + " to " + r.candidate.correct + " correct of " + r.count);
     score.append(el("span","before",r.baseline.correct),el("span","arr","→"),el("span","",r.candidate.correct),el("small","","/ " + r.count));
@@ -342,12 +345,76 @@ submit("import",async()=>{
   await run("import",state?.config.suite || "public",{workflow,tenant:$("tenant").value});
   $("file").value="";
 });
+function saveFile(filename,text,type) {
+  const blob = new Blob([text],{type});
+  const href=URL.createObjectURL(blob);
+  const a=el("a"); a.download=filename; a.href=href;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(href),3000);
+}
 $("export").onclick=()=>work(async()=>{
   const report = await api("export",{run:state.run});
-  const blob = new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
-  const a=el("a"); a.download="trial-"+report.replay_id+".json"; a.href=URL.createObjectURL(blob);
-  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  saveFile("trial-"+report.replay_id+".json",JSON.stringify(report,null,2),"application/json");
 });
+
+async function openBrief(tenant) {
+  const modal=$("brief-dialog"), save=$("save-brief"), body=$("brief-body");
+  const run=state.run, release=state.replay_id;
+  const request=async()=>{
+    const b=await api("brief",{run,tenant});
+    if(!state || state.run!==run || b.tenant!==tenant || b.replay_id!==release)
+      throw Error("This release changed. Reopen the brief for the current results.");
+    return b;
+  };
+  const b=await request();
+  $("brief-title").textContent=b.title;
+  const banner=el("div","brief-banner");
+  banner.append(el("span","chip "+(b.verdict==="Blocked"?"block":"pass"),b.verdict),
+    el("strong","",b.decision));
+  const stats=el("div","brief-stats");
+  for(const [title, value] of [
+      ["Correct",b.before.correct+" → "+b.after.correct+" / "+b.count],
+      ["Estimated cost",money(b.before.cost)+" → "+money(b.after.cost)],
+      ["Decision errors",b.after.false_clears+" false clears · "+b.after.needless_holds+" extra holds"]]) {
+    stats.append(rowBox("",el("span","mono",title),el("strong","",value)));
+  }
+  body.replaceChildren(el("p","",b.suite+" · "+b.candidate),banner,stats,
+    el("p","limits",b.delta+" at "+money(b.prices.false_clear)+" per false clearance and "+
+      money(b.prices.needless_hold)+" per unnecessary hold. Recovery labor excluded."),
+    el("p","limits",b.manual+" manual holds · "+b.disputed+" disputed labels · "+b.blocked_attempts+" blocked attempts"));
+  if (b.disputed) body.append(el("p","frozen-note","Original score before challenges · "+
+    b.original_before.correct+" → "+b.original_after.correct+" / "+b.count));
+  const tasks=el("ol","brief-tasks");
+  b.rollback.forEach(step=>tasks.append(el("li","",step)));
+  body.append(el("h3","","Rollback checklist"),tasks);
+  if(b.work.length) {
+    const cases=el("div","brief-cases");
+    b.work.forEach(item=>{
+      const row=state.results[tenant].rows.find(r=>r.id===item.case);
+      const itemButton=button("","brief-case",()=>{
+        modal.close();
+        selectCase(tenant,item.case,true);
+      });
+      itemButton.append(el("strong","",pretty(row)+" ↗"),el("span","",item.action),
+        el("span","limits",cap(item.before)+" → "+cap(item.after)+" · Expected "+item.reviewed+
+          (item.original!==item.reviewed?" · Frozen "+item.original:"")));
+      cases.append(itemButton);
+    });
+    body.append(el("h3","","Cases to preserve or resolve"),cases);
+  }
+  body.append(el("p","mono","Replay "+release));
+  save.onclick=()=>work(async()=>{
+    // A second tab may have revoked this review or challenged a label.
+    const current=await request();
+    if (modal.open && state.run===run)
+      saveFile("trial-"+tenant+"-"+release+".md",current.markdown,"text/markdown;charset=utf-8");
+  },modal);
+  modal.onclose=()=>{
+    body.replaceChildren(); save.onclick=null;
+  };
+  show(modal);
+  modal.scrollTop=0;
+  $("brief-title").focus({preventScroll:true});
+}
 $("clear").onclick=()=>show($("erase-dialog"));
 submit("erase",async()=>{
   if (state) await api("forget",{run:state.run});

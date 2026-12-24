@@ -1,6 +1,15 @@
 # Trial
 
-Test a proposed quantity check against each distributor's rules. Open on a change that passes its original demonstration and blocks one customer. Inspect the committed decision, replay a one-unit reversal and challenge the answer key. Every operation stays in a synthetic local sandbox.
+**Should a new invoice check ship to both customers?** One order has 96 units billed and only 95 received. North must hold the line. South allows early billing. Requiring the receipt fixes three mistakes at North and introduces three at South.
+
+Trial runs both workflow versions against separate copies of a synthetic ERP, reopens the records after each run and produces a release decision for each distributor. You can challenge the rubric and inspect exactly which downstream effects changed.
+
+| Public replay | Correct decisions | Estimated error cost | Release brief |
+| --- | ---: | ---: | --- |
+| North | 6/9 → 9/9 | $750 → $0 | [Pass on these cases. Keep a manual fallback.](checks/north.md) |
+| South | 9/9 → 6/9 | $0 → $42 | [Block the change. Keep order-only in the sandbox.](checks/south.md) |
+
+The costs use adjustable assumptions. All records and customers are fictional. [Inspect the original verdict](checks/release.json) or [compare every benchmark](checks/reference.json).
 
 ## Start here
 
@@ -18,23 +27,36 @@ python3 -B -m unittest discover -v
 python3 -B audit.py --replay checks/release.json
 ```
 
-The audit emits JSON to stdout. It runs each fixed comparison three times, checks both persisted branches, injects a process exit, reproduces a redacted import and compares grouped and per-line commits. `checks/reference.json` preserves one measured run. `checks/release.json` is an example verdict from the same export code used in the UI. Recompute any downloaded verdict by replacing the last path above. The optional `node test_dom.cjs` requires Node 20+ and jsdom 25 already available. It drives the actual page and Python dispatch over a private pipe. It cannot verify layout.
+The audit emits JSON to stdout. It runs each fixed comparison three times, checks both persisted branches, injects a process exit, reproduces a redacted import and compares grouped and per-line commits. `checks/reference.json` preserves one measured run. `checks/release.json` is an example verdict from the same export code used in the UI. Recompute any downloaded verdict by replacing the last path above. The optional `node test_dom.cjs` uses Node 20+ and jsdom 25. It drives the page and Python dispatch over a private pipe. With axe-core 4.14.1 and @napi-rs/canvas 0.1.100 available, use `DOM_AXE=1 node test_dom.cjs` for additional accessibility checks on the public comparison, brief and month. These checks cannot verify geometry, contrast or native browser controls.
 
 ## One-minute walkthrough
 
 1. Both versions clear a line with 96 ordered, received and billed. North requires net receipts to cover the bill. South permits billing within the order before delivery is complete.
 2. North goes from 6 to 9 correct. South falls from 9 to 6. Select South 02, the default case. Inspect the 95-unit receipt, then choose **Find smallest reversal**. Receiving one more unit clears a new isolated record. The scored record stays on hold.
-3. Expand **Saved ERP records** to compare actual transactions. Choose **Challenge score** to grade both forks against an alternative answer. The original survives in the export. An open dispute blocks the gate even when all revised answers match.
+3. Compare the two **Release brief** buttons. Select a case inside a brief to jump to its record. Expand **Saved ERP records** to compare actual transactions. Choose **Challenge score** to grade both forks against an alternative answer. The original survives in the export. An open dispute blocks the gate even when all revised answers match.
 4. Select **30 days**, then day 8. Find the committed decision, exit code 86, recovered record and rejected duplicate write. Day 23 demonstrates a separate unkeyed supplier request that must stay on manual hold.
 5. Select **24 held out**, then **Qwen3-8B**. Both distributors get 19 correct. Four North false clearances cost more under the stated assumptions. Change the prices or export the verdict.
 
 Use J and K to move between cases, Tab and Enter for controls, Escape to dismiss a dialog. Changing the dataset or agent creates a fresh run. Prices and disputed labels apply to the current run only.
 
+## Reproduce a release brief
+
+Open **Release brief** on a distributor card. The brief shows the measured outcomes, estimated cost difference, which errors to resolve and which fixes to preserve. A revoked approval or uncertain supplier request takes priority over a score change. **Save Markdown** checks the live run again. A stale tab cannot download an earlier release after the underlying challenge, price or session changes.
+
+The brief lists the chosen distributor's results and omits raw invoice quantities, imported examples and session credentials. **Export verdict** saves the full replay JSON, which can include both distributors. Keep that file local. To regenerate the brief offline, substitute your own JSON path or try the included verdict.
+
+```sh
+python3 -B brief.py checks/release.json --tenant south
+python3 -B brief.py checks/release.json --tenant north
+```
+
+The CLI rebuilds and compares the entire verdict before rendering. A modified verdict or a distributor outside the file's scope fails verification. A suggested rollback is a checklist for a human. Trial never deploys or rolls back a system.
+
 ## Review a workflow without Imprint
 
 Choose **Import rule**, authorize North and open `workflow.sample.json`. The local selector grants access to a synthetic distributor for the current comparison. A North file cannot be replayed or challenged as South. No real-world identity or access provider is connected.
 
-The read-only CLI preserves the launch kit's nine-case gate. A mismatch exits with code 1 when `--gate` is set. Invalid inputs exit with code 2.
+The read-only CLI runs the original nine-case gate. A mismatch exits with code 1 when `--gate` is set. Invalid inputs exit with code 2.
 
 ```sh
 python3 -B engine.py --workflow workflow.sample.json --tenant north --gate
@@ -59,11 +81,27 @@ A minimal outside workflow is `{"schema":"workflow.v1","tenant":"north","policy"
 | Separate 24, Qwen | 16 → 19 | 24 → 19 | Four North false clearances and one unnecessary hold, five South holds |
 | Simulated month, three-way | 21 → 30 | 30 → 21 | Both blocked by days 15 and 23 |
 
-`engine.py` keeps the nine public labels. A separate reviewer wrote `holdout.json` after the agent freeze at cd2a49a, under the rubric above. The release at 4bb9d7f included 24 new quantity tuples. They are now public, synthetic and too small for a general accuracy claim. No operator labels are available. `fixtures.py` separately curates the 30-day calendar with one order per day per distributor. The company is limited to one SKU, deterministic updates and a local supplier queue. There is no external ERP or financial transaction.
+`engine.py` keeps the nine public labels. A separate reviewer wrote the 24 new cases in [holdout.json](holdout.json) after the candidate policies were frozen, using the rubric above. They are now public, synthetic and too small for a general accuracy claim. No operator labels are available. `fixtures.py` separately curates the 30-day calendar with one order per day per distributor. The company is limited to one SKU, deterministic updates and a local supplier queue. There is no external ERP or financial transaction.
 
 `erp.py` copies the same initial SQLite file to both forks and checks initial bytes. Both see identical scheduled observations. Decisions are keyed by distributor and order. Each intent binds the quantities, revision and result. The scorer reopens the committed databases, checks exact order, decision, outbox and journal key sets, then verifies fingerprints, authorization, revision, stock and legacy effects. Stable event IDs are scoped by fork, distributor and invoice. Stock counts confirmed receipts net of returns. Pending day 5 is confirmed on day 7 without changing the prior decision. Day 8 uses an actual child process terminating after commit. Its parent reads the surviving record before duplicate delivery. Day 11 changes the retry payload, day 15 revokes permission and day 21 forces a stale observation refresh. Day 23 simulates a legacy supplier with no deduplication key. An uncertain request is sent once to a local table and held for manual resolution.
 
-The release JSON contains the frozen and alternate scores, per-case outcomes, assumptions, replay ID, concerns and rollback. An input hash identifies the redacted source. Replay rebuilds the semantic contract without the original examples, then compares the complete verdict. This checks reproducibility, not authorship. Keep any source workflow separately if provenance matters.
+The release JSON contains the frozen and alternate scores, per-case outcomes, assumptions, replay ID, concerns and rollback. An input hash identifies the redacted source. Replay rebuilds the semantic contract without the original examples, then compares the complete verdict. This checks reproducibility. It cannot authenticate the original author. Keep any source workflow separately if provenance matters.
+
+### What happens after a lost response?
+
+```mermaid
+flowchart TD
+    A{"Reliable operation key?"} -->|Day 8| B["Commit quantity decision"]
+    B --> C["Worker exits before reply"]
+    C --> D["Read decision and reject duplicate write"]
+    A -->|Day 23| E["Commit supplier request"]
+    E --> F["Response lost"]
+    F --> G["Hold for manual reconciliation"]
+    D --> H["Compare persisted ERP records"]
+    G --> H
+```
+
+The worker actually exits on day 8. Day 23 tests a different failure mode where replay could issue a duplicate request. Both are exercised by [the regression suite](test_trial.py).
 
 ### Local model evidence
 
@@ -79,7 +117,7 @@ python3 -B qwen.py --suite holdout
 python3 -B verify_qwen.py
 ```
 
-All three scripts accept `--model /path/to/local/checkpoint`. The independent validation additionally used Torch 2.15.0, Transformers 5.27.1 and safetensors 0.8.0 with CPython 3.13.15. No model files ship in this repository. The public batches took 12.125, 12.318 and 12.105 seconds on CPU, with one action sequence across all three. The separate 24-line batch took 19.95 seconds once. The repeat process peaked at 4,619,436,032 bytes of resident memory on Darwin. Transformers agreed on all nine public actions with maximum absolute logit difference below 0.000182. `qwen-*.json` retains raw results. A deterministic repeated mistake is still a mistake.
+All three commands accept `--model /path/to/local/checkpoint`. The independent validation additionally used Torch 2.15.0, Transformers 5.27.1 and safetensors 0.8.0 with CPython 3.13.15. No model files ship in this repository. The public batches took 12.125, 12.318 and 12.105 seconds on CPU, with one action sequence across all three. The separate 24-line batch took 19.95 seconds once. The repeat process peaked at 4,619,436,032 bytes of resident memory on Darwin. Transformers agreed on all nine public actions with maximum absolute logit difference below 0.000182. `qwen-*.json` retains raw results. A deterministic repeated mistake is still a mistake.
 
 ### Profiling and operations
 
