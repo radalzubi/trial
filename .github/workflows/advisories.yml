@@ -1,0 +1,49 @@
+name: Optional dependency advisories
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/advisories.yml'
+      - 'model-requirements.txt'
+permissions: {}
+jobs:
+  optional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      # The app itself uses only Python's standard library. These exact versions
+      # were used for optional tooling. Check direct dependencies only, never
+      # install them or send local source, environment, credentials or case data.
+      - name: Check public versions against GitHub reviewed advisories
+        run: |
+          python3 -B -S - <<'PY'
+          from http.client import HTTPSConnection
+          import json
+          from urllib.parse import urlencode
+
+          pins = {"npm":["jsdom@25.0.1","axe-core@4.14.1","@napi-rs/canvas@0.1.100"],"pip":["numpy@2.5.5","tokenizers@0.23.3","torch@2.15.0","transformers@5.27.1","safetensors@0.8.0"]}
+          issues = []
+          for ecosystem, packages in pins.items():
+              for package in packages:
+                  query = urlencode(dict(ecosystem=ecosystem, type="reviewed", affects=package))
+                  conn = HTTPSConnection("api.github.com", timeout=12)
+                  try:
+                      conn.request("GET", "/advisories?" + query, headers={
+                          "Accept": "application/vnd.github+json",
+                          "User-Agent": "optional-version-check",
+                      })
+                      response = conn.getresponse()
+                      if response.status != 200:
+                          raise RuntimeError(f"Advisory service returned {response.status} for {package}")
+                      rows = json.loads(response.read(2_000_000))
+                      if type(rows) is not list:
+                          raise ValueError("Unexpected advisory response")
+                      ids = [item["ghsa_id"] for item in rows]
+                      print(package, ids or "no matches", flush=True)
+                      issues.extend(ids)
+                  finally:
+                      conn.close()
+          if issues:
+              raise SystemExit("Review affected optional versions before use")
+          PY
