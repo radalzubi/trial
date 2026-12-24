@@ -1,6 +1,8 @@
 """Exercise the release gate, saved state and recovered crash in Chrome."""
 
+import json
 from chrome_flow import check
+from trial import reproduce
 
 
 def exercise(d):
@@ -19,6 +21,18 @@ def exercise(d):
     d.wait("#event-list", "code 86")
     d.click(".card.active .tile:nth-child(23)")
     d.wait("#event-list", "No retry")
+    d.click('[data-suite="public"]')
+    d.wait("#cards", "3 regressed")
+    d.click("#open-import")
+    d.upload_fixture("#file")
+    d.click("#import-form .solid")
+    d.wait("#special", "Only North authorized")
+    verdict = json.loads(d.download("#export", "trial-*.json"))
+    if (
+        verdict["config"]["tenant"] != "north"
+        or reproduce(verdict) != verdict["replay_id"]
+    ):
+        raise AssertionError("Imported verdict failed to replay")
 
 
 if __name__ == "__main__":

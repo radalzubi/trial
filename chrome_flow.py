@@ -11,6 +11,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parent
@@ -42,6 +43,7 @@ class Driver:
             con.close()
 
     def start(self, port):
+        self.downloads = TemporaryDirectory(prefix="browser-check-")
         options = {
             "args": [
                 "--headless",
@@ -50,6 +52,10 @@ class Driver:
                 "--force-prefers-reduced-motion",
                 "--window-size=1440,1000",
             ],
+            "prefs": {
+                "download.default_directory": self.downloads.name,
+                "download.prompt_for_download": False,
+            },
             "mobileEmulation": {
                 "deviceMetrics": {
                     "width": self.width,
@@ -73,6 +79,13 @@ class Driver:
             },
         )
         self.base = "/session/" + session["sessionId"]
+        self.command(
+            "/goog/cdp/execute",
+            {
+                "cmd": "Browser.setDownloadBehavior",
+                "params": {"behavior": "allow", "downloadPath": self.downloads.name},
+            },
+        )
         self.command("/url", {"url": f"http://{HOST}:{port}/"})
 
     def inspect(self, script, *args):
@@ -102,6 +115,37 @@ class Driver:
             "/element/" + ident["element-6066-11e4-a52e-4f735466cecf"] + "/click", {}
         )
 
+    def download(self, selector, pattern):
+        folder = Path(self.downloads.name)
+        previous = set(folder.glob(pattern))
+        self.click(selector)
+        until = monotonic() + 10
+        while monotonic() < until:
+            files = set(folder.glob(pattern)) - previous
+            if len(files) == 1:
+                file = files.pop()
+                if (
+                    file.is_file()
+                    and not file.is_symlink()
+                    and 0 < file.stat().st_size <= 1048576
+                ):
+                    raw = file.read_bytes()
+                    print(
+                        f"Downloaded {file.name} at {self.width}px, {len(raw)} bytes",
+                        flush=True,
+                    )
+                    return raw
+            sleep(0.08)
+        raise AssertionError(f"No complete {pattern} download")
+
+    def upload_fixture(self, selector):
+        self.wait(selector)
+        ident = self.command("/element", {"using": "css selector", "value": selector})
+        self.command(
+            "/element/" + ident["element-6066-11e4-a52e-4f735466cecf"] + "/value",
+            {"text": str(ROOT / "workflow.sample.json")},
+        )
+
     def capture(self, name):
         actual, page = self.inspect(
             "return [innerWidth,document.documentElement.scrollWidth]"
@@ -109,12 +153,30 @@ class Driver:
         file = OUTPUT / f"{self.width}-{name}.png"
         file.write_bytes(base64.b64decode(self.command("/screenshot"), validate=True))
         print(f"Checked {name} at {actual}px, document {page}px", flush=True)
+        if "--previews" in sys.argv and name != "failure":
+            # Optional self-contained README assets from the public synthetic flow.
+            data = self.command(
+                "/goog/cdp/execute",
+                {
+                    "cmd": "Page.captureScreenshot",
+                    "params": {"format": "jpeg", "quality": 86},
+                },
+            )["data"]
+            print(f"::group::Public preview {self.width}-{name}")
+            for offset in range(0, len(data), 3072):
+                print(
+                    f"preview/{self.width}/{name}/{offset} {data[offset : offset + 3072]}"
+                )
+            print("::endgroup::")
         if actual != self.width or page > actual + 1:
             raise AssertionError("Unexpected viewport or horizontal overflow")
 
     def finish(self):
-        if self.base:
-            self.command("", method="DELETE")
+        try:
+            if self.base:
+                self.command("", method="DELETE")
+        finally:
+            self.downloads.cleanup()
 
     def check_console(self):
         problems = [

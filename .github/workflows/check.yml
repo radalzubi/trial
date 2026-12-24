@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Check independent reference cases
@@ -18,10 +18,10 @@ jobs:
       - name: Recompute the offline evaluation
         run: python3 -B -S audit.py > "$RUNNER_TEMP/evaluation.json"
       - name: Exercise desktop and phone layouts in Chrome
-        run: python3 -B -S browser_check.py
+        run: python3 -B -S browser_check.py --previews
       - name: Keep synthetic screen captures for inspection
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-check
           path: dist/browser/*.png
