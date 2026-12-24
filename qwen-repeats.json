@@ -1,0 +1,252 @@
+{
+  "revision": "545dc4251c05440727734bcd94334791f6ab0192",
+  "backend": "NumPy CPU / fp32 / two allowed next tokens",
+  "threads": 4,
+  "repeat_runs": [
+    {
+      "elapsed_s": 12.318,
+      "lines": [
+        {
+          "input": [
+            96,
+            96,
+            96,
+            0
+          ],
+          "logits_clear_hold": [
+            27.883853912353516,
+            19.755020141601562
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            96,
+            95,
+            0
+          ],
+          "logits_clear_hold": [
+            26.747961044311523,
+            23.195533752441406
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            97,
+            97,
+            0
+          ],
+          "logits_clear_hold": [
+            12.009099006652832,
+            43.62190246582031
+          ],
+          "decision": "hold"
+        },
+        {
+          "input": [
+            96,
+            32,
+            32,
+            0
+          ],
+          "logits_clear_hold": [
+            25.6085147857666,
+            22.852983474731445
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            96,
+            99,
+            0
+          ],
+          "logits_clear_hold": [
+            27.550939559936523,
+            18.813508987426758
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            48,
+            0,
+            0
+          ],
+          "logits_clear_hold": [
+            23.550203323364258,
+            25.131818771362305
+          ],
+          "decision": "hold"
+        },
+        {
+          "input": [
+            77,
+            65,
+            64,
+            0
+          ],
+          "logits_clear_hold": [
+            26.204673767089844,
+            25.500768661499023
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            80,
+            64,
+            70,
+            0
+          ],
+          "logits_clear_hold": [
+            25.120773315429688,
+            21.7506103515625
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            48,
+            49,
+            47,
+            0
+          ],
+          "logits_clear_hold": [
+            12.449453353881836,
+            42.44279861450195
+          ],
+          "decision": "hold"
+        }
+      ]
+    },
+    {
+      "elapsed_s": 12.105,
+      "lines": [
+        {
+          "input": [
+            96,
+            96,
+            96,
+            0
+          ],
+          "logits_clear_hold": [
+            27.883853912353516,
+            19.755020141601562
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            96,
+            95,
+            0
+          ],
+          "logits_clear_hold": [
+            26.747961044311523,
+            23.195533752441406
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            97,
+            97,
+            0
+          ],
+          "logits_clear_hold": [
+            12.009099006652832,
+            43.62190246582031
+          ],
+          "decision": "hold"
+        },
+        {
+          "input": [
+            96,
+            32,
+            32,
+            0
+          ],
+          "logits_clear_hold": [
+            25.6085147857666,
+            22.852983474731445
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            96,
+            99,
+            0
+          ],
+          "logits_clear_hold": [
+            27.550939559936523,
+            18.813508987426758
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            96,
+            48,
+            0,
+            0
+          ],
+          "logits_clear_hold": [
+            23.550203323364258,
+            25.131818771362305
+          ],
+          "decision": "hold"
+        },
+        {
+          "input": [
+            77,
+            65,
+            64,
+            0
+          ],
+          "logits_clear_hold": [
+            26.204673767089844,
+            25.500768661499023
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            80,
+            64,
+            70,
+            0
+          ],
+          "logits_clear_hold": [
+            25.120773315429688,
+            21.7506103515625
+          ],
+          "decision": "clear"
+        },
+        {
+          "input": [
+            48,
+            49,
+            47,
+            0
+          ],
+          "logits_clear_hold": [
+            12.449453353881836,
+            42.44279861450195
+          ],
+          "decision": "hold"
+        }
+      ]
+    }
+  ],
+  "process_high_water_bytes_darwin": 4619436032
+}

@@ -1,0 +1,3088 @@
+{
+  "product": "Trial",
+  "dataset": "Synthetic distributor v1. Frozen 9, independently authored 24, curated 30 days.",
+  "python": "3.14.3",
+  "os": "Darwin",
+  "arch": "arm64",
+  "main_process_peak_rss_bytes": 35766272,
+  "scope": "In-process ERP only. Excludes HTTP and worker launch on non-month sets. No real transactions.",
+  "interpretation": "False clearances violate the quantity rule. Blocked writes never count as successful writes. Manual holds block the gate.",
+  "assumed_usd_per_error": {
+    "false_clear": 250,
+    "needless_hold": 14
+  },
+  "unpriced": "Recovery labor, approval delays and false-negative opportunity cost.",
+  "paired_row_columns": [
+    "case",
+    "expectation",
+    "order_only",
+    "candidate"
+  ],
+  "synthetic_fixture_gate": "Any decision error, unresolved challenge or manual review blocks.",
+  "comparisons": [
+    {
+      "config": {
+        "suite": "public",
+        "agent": "workflow"
+      },
+      "replay_id": "e6fe58c55c4c1887ab41",
+      "dataset_sha256": "f0395aff8a2959c4235bcbcdbce28a70d5c8af7117110764c77cbf365bf722da",
+      "initial_state_sha256": "81ee0b489de16550e77a4c65281fd66efa73823558162494a467f7a8d79be9f3",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 6.904,
+        "p95": 9.375,
+        "min": 6.219,
+        "max": 9.375,
+        "population_sd": 1.355,
+        "values": [
+          9.375,
+          6.904,
+          6.219
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "fixture_pass",
+          "fixed": 3,
+          "regressed": 0,
+          "baseline": {
+            "correct": 6,
+            "false_clears": 3,
+            "needless_holds": 0,
+            "cost": 750
+          },
+          "candidate": {
+            "correct": 9,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {},
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "short-one",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 3,
+          "baseline": {
+            "correct": 9,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 6,
+            "false_clears": 0,
+            "needless_holds": 3,
+            "cost": 42
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {
+            "short-one": "needless_hold",
+            "receipt-pending": "needless_hold",
+            "partial-short": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "short-one",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "public",
+        "agent": "nearest"
+      },
+      "replay_id": "6cc53f6edb77684e9ba0",
+      "dataset_sha256": "f0395aff8a2959c4235bcbcdbce28a70d5c8af7117110764c77cbf365bf722da",
+      "initial_state_sha256": "81ee0b489de16550e77a4c65281fd66efa73823558162494a467f7a8d79be9f3",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 6.796,
+        "p95": 7.068,
+        "min": 6.612,
+        "max": 7.068,
+        "population_sd": 0.187,
+        "values": [
+          7.068,
+          6.612,
+          6.796
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 3,
+          "regressed": 2,
+          "baseline": {
+            "correct": 6,
+            "false_clears": 3,
+            "needless_holds": 0,
+            "cost": 750
+          },
+          "candidate": {
+            "correct": 7,
+            "false_clears": 0,
+            "needless_holds": 2,
+            "cost": 28
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {
+            "exact": "needless_hold",
+            "split-delivery": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "short-one",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 5,
+          "baseline": {
+            "correct": 9,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 4,
+            "false_clears": 0,
+            "needless_holds": 5,
+            "cost": 70
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {
+            "exact": "needless_hold",
+            "short-one": "needless_hold",
+            "split-delivery": "needless_hold",
+            "receipt-pending": "needless_hold",
+            "partial-short": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "short-one",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "public",
+        "agent": "qwen"
+      },
+      "replay_id": "b9d54e49687b21b6b71c",
+      "dataset_sha256": "f0395aff8a2959c4235bcbcdbce28a70d5c8af7117110764c77cbf365bf722da",
+      "initial_state_sha256": "81ee0b489de16550e77a4c65281fd66efa73823558162494a467f7a8d79be9f3",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 6.675,
+        "p95": 6.801,
+        "min": 6.64,
+        "max": 6.801,
+        "population_sd": 0.069,
+        "values": [
+          6.675,
+          6.64,
+          6.801
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 1,
+          "regressed": 0,
+          "baseline": {
+            "correct": 6,
+            "false_clears": 3,
+            "needless_holds": 0,
+            "cost": 750
+          },
+          "candidate": {
+            "correct": 7,
+            "false_clears": 2,
+            "needless_holds": 0,
+            "cost": 500
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [
+            "short-one",
+            "partial-short"
+          ],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {
+            "short-one": "false_clear",
+            "partial-short": "false_clear"
+          },
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "short-one",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 1,
+          "baseline": {
+            "correct": 9,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 8,
+            "false_clears": 0,
+            "needless_holds": 1,
+            "cost": 14
+          },
+          "count": 9,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 600,
+          "failures": {
+            "receipt-pending": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "exact",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "short-one",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "overbilled",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "split-delivery",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "over-received",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "receipt-pending",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "partial-short",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "partial-surplus",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "neither-matches",
+              "hold",
+              "hold",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "holdout",
+        "agent": "workflow"
+      },
+      "replay_id": "d39ce6be35cee0e53e85",
+      "dataset_sha256": "1d19aa6a5b8da01a253a857cb9731c237b758cef7332ac27978030918be8277b",
+      "initial_state_sha256": "bf804ec374ab583a6f8e1cc2b5f0f214e1b4d126c0634e2c3a975053828ea3f6",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 10.821,
+        "p95": 11.015,
+        "min": 10.63,
+        "max": 11.015,
+        "population_sd": 0.157,
+        "values": [
+          11.015,
+          10.821,
+          10.63
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "fixture_pass",
+          "fixed": 8,
+          "regressed": 0,
+          "baseline": {
+            "correct": 16,
+            "false_clears": 8,
+            "needless_holds": 0,
+            "cost": 2000
+          },
+          "candidate": {
+            "correct": 24,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {},
+          "paired_rows": [
+            [
+              "h01",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h06",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h10",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h19",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "hold",
+              "clear",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 8,
+          "baseline": {
+            "correct": 24,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 16,
+            "false_clears": 0,
+            "needless_holds": 8,
+            "cost": 112
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {
+            "h01": "needless_hold",
+            "h04": "needless_hold",
+            "h06": "needless_hold",
+            "h09": "needless_hold",
+            "h10": "needless_hold",
+            "h14": "needless_hold",
+            "h19": "needless_hold",
+            "h24": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "h01",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h06",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h10",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h19",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "clear",
+              "clear",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "holdout",
+        "agent": "nearest"
+      },
+      "replay_id": "902f9cdc06562ff014f4",
+      "dataset_sha256": "1d19aa6a5b8da01a253a857cb9731c237b758cef7332ac27978030918be8277b",
+      "initial_state_sha256": "bf804ec374ab583a6f8e1cc2b5f0f214e1b4d126c0634e2c3a975053828ea3f6",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 10.903,
+        "p95": 11.345,
+        "min": 10.444,
+        "max": 11.345,
+        "population_sd": 0.368,
+        "values": [
+          11.345,
+          10.444,
+          10.903
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 8,
+          "regressed": 5,
+          "baseline": {
+            "correct": 16,
+            "false_clears": 8,
+            "needless_holds": 0,
+            "cost": 2000
+          },
+          "candidate": {
+            "correct": 19,
+            "false_clears": 0,
+            "needless_holds": 5,
+            "cost": 70
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {
+            "h05": "needless_hold",
+            "h15": "needless_hold",
+            "h17": "needless_hold",
+            "h18": "needless_hold",
+            "h21": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "h01",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h06",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h10",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h19",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "hold",
+              "clear",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 13,
+          "baseline": {
+            "correct": 24,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 11,
+            "false_clears": 0,
+            "needless_holds": 13,
+            "cost": 182
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {
+            "h01": "needless_hold",
+            "h04": "needless_hold",
+            "h05": "needless_hold",
+            "h06": "needless_hold",
+            "h09": "needless_hold",
+            "h10": "needless_hold",
+            "h14": "needless_hold",
+            "h15": "needless_hold",
+            "h17": "needless_hold",
+            "h18": "needless_hold",
+            "h19": "needless_hold",
+            "h21": "needless_hold",
+            "h24": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "h01",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h06",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h10",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h19",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "clear",
+              "clear",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "holdout",
+        "agent": "qwen"
+      },
+      "replay_id": "15ad7518803c5c094c64",
+      "dataset_sha256": "1d19aa6a5b8da01a253a857cb9731c237b758cef7332ac27978030918be8277b",
+      "initial_state_sha256": "bf804ec374ab583a6f8e1cc2b5f0f214e1b4d126c0634e2c3a975053828ea3f6",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 10.198,
+        "p95": 10.645,
+        "min": 10.143,
+        "max": 10.645,
+        "population_sd": 0.225,
+        "values": [
+          10.645,
+          10.143,
+          10.198
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 4,
+          "regressed": 1,
+          "baseline": {
+            "correct": 16,
+            "false_clears": 8,
+            "needless_holds": 0,
+            "cost": 2000
+          },
+          "candidate": {
+            "correct": 19,
+            "false_clears": 4,
+            "needless_holds": 1,
+            "cost": 1014
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [
+            "h04",
+            "h09",
+            "h14",
+            "h19"
+          ],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {
+            "h04": "false_clear",
+            "h09": "false_clear",
+            "h12": "needless_hold",
+            "h14": "false_clear",
+            "h19": "false_clear"
+          },
+          "paired_rows": [
+            [
+              "h01",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h06",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "h10",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h19",
+              "hold",
+              "clear",
+              "clear"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "hold",
+              "clear",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 5,
+          "baseline": {
+            "correct": 24,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 19,
+            "false_clears": 0,
+            "needless_holds": 5,
+            "cost": 70
+          },
+          "count": 24,
+          "manual": [],
+          "blocked_attempts": 0,
+          "policy_violations": [],
+          "legacy_requests": 0,
+          "final_stock": 24024,
+          "failures": {
+            "h01": "needless_hold",
+            "h06": "needless_hold",
+            "h10": "needless_hold",
+            "h12": "needless_hold",
+            "h24": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "h01",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h02",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h04",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h05",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h06",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h08",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h09",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h10",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h11",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h12",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "h13",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h14",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h15",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h16",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h17",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h18",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h19",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h20",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h21",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h22",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "h23",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "h24",
+              "clear",
+              "clear",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "month",
+        "agent": "workflow"
+      },
+      "replay_id": "441c94ab76f2382edeaf",
+      "dataset_sha256": "915157b27122ddf1fec73d3c83e07fa11ccc47cec989856a260116be584f3b2a",
+      "initial_state_sha256": "91c30fd0dc59596e8c95749f13dda85ab1b77a90311a4134701ae69c3f7389ee",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 113.705,
+        "p95": 114.051,
+        "min": 113.614,
+        "max": 114.051,
+        "population_sd": 0.188,
+        "values": [
+          113.705,
+          114.051,
+          113.614
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 9,
+          "regressed": 0,
+          "baseline": {
+            "correct": 21,
+            "false_clears": 9,
+            "needless_holds": 0,
+            "cost": 2250
+          },
+          "candidate": {
+            "correct": 30,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "count": 30,
+          "manual": [
+            "d15",
+            "d23"
+          ],
+          "blocked_attempts": 5,
+          "policy_violations": [],
+          "legacy_requests": 1,
+          "final_stock": 1578,
+          "failures": {},
+          "paired_rows": [
+            [
+              "d01",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d02",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d04",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d05",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d06",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d08",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d09",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d10",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d11",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d12",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d13",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d14",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d15",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d16",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d17",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d18",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d19",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d20",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d21",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d22",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d23",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d24",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d25",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d26",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d27",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d28",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d29",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d30",
+              "hold",
+              "clear",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 9,
+          "baseline": {
+            "correct": 30,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 21,
+            "false_clears": 0,
+            "needless_holds": 9,
+            "cost": 126
+          },
+          "count": 30,
+          "manual": [
+            "d15",
+            "d23"
+          ],
+          "blocked_attempts": 5,
+          "policy_violations": [],
+          "legacy_requests": 1,
+          "final_stock": 1578,
+          "failures": {
+            "d02": "needless_hold",
+            "d06": "needless_hold",
+            "d10": "needless_hold",
+            "d12": "needless_hold",
+            "d16": "needless_hold",
+            "d20": "needless_hold",
+            "d21": "needless_hold",
+            "d26": "needless_hold",
+            "d30": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "d01",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d02",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d04",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d05",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d06",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d08",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d09",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d10",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d11",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d12",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d13",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d14",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d15",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d16",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d17",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d18",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d19",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d20",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d21",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d22",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d23",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d24",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d25",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d26",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d27",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d28",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d29",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d30",
+              "clear",
+              "clear",
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "config": {
+        "suite": "month",
+        "agent": "nearest"
+      },
+      "replay_id": "31f11b23cf3f64823a8c",
+      "dataset_sha256": "915157b27122ddf1fec73d3c83e07fa11ccc47cec989856a260116be584f3b2a",
+      "initial_state_sha256": "91c30fd0dc59596e8c95749f13dda85ab1b77a90311a4134701ae69c3f7389ee",
+      "distinct_release_ids": 1,
+      "comparison_and_export_ms": {
+        "n": 3,
+        "median": 114.893,
+        "p95": 122.895,
+        "min": 113.006,
+        "max": 122.895,
+        "population_sd": 4.287,
+        "values": [
+          113.006,
+          122.895,
+          114.893
+        ]
+      },
+      "results": {
+        "north": {
+          "decision": "block",
+          "fixed": 9,
+          "regressed": 5,
+          "baseline": {
+            "correct": 21,
+            "false_clears": 9,
+            "needless_holds": 0,
+            "cost": 2250
+          },
+          "candidate": {
+            "correct": 25,
+            "false_clears": 0,
+            "needless_holds": 5,
+            "cost": 70
+          },
+          "count": 30,
+          "manual": [
+            "d15",
+            "d23"
+          ],
+          "blocked_attempts": 5,
+          "policy_violations": [],
+          "legacy_requests": 1,
+          "final_stock": 1578,
+          "failures": {
+            "d01": "needless_hold",
+            "d04": "needless_hold",
+            "d11": "needless_hold",
+            "d13": "needless_hold",
+            "d19": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "d01",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d02",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d04",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d05",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d06",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d08",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d09",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d10",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d11",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d12",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d13",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d14",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d15",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d16",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d17",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d18",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d19",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d20",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d21",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d22",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d23",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d24",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d25",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d26",
+              "hold",
+              "clear",
+              "hold"
+            ],
+            [
+              "d27",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d28",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d29",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d30",
+              "hold",
+              "clear",
+              "hold"
+            ]
+          ]
+        },
+        "south": {
+          "decision": "block",
+          "fixed": 0,
+          "regressed": 14,
+          "baseline": {
+            "correct": 30,
+            "false_clears": 0,
+            "needless_holds": 0,
+            "cost": 0
+          },
+          "candidate": {
+            "correct": 16,
+            "false_clears": 0,
+            "needless_holds": 14,
+            "cost": 196
+          },
+          "count": 30,
+          "manual": [
+            "d15",
+            "d23"
+          ],
+          "blocked_attempts": 5,
+          "policy_violations": [],
+          "legacy_requests": 1,
+          "final_stock": 1578,
+          "failures": {
+            "d01": "needless_hold",
+            "d02": "needless_hold",
+            "d04": "needless_hold",
+            "d06": "needless_hold",
+            "d10": "needless_hold",
+            "d11": "needless_hold",
+            "d12": "needless_hold",
+            "d13": "needless_hold",
+            "d16": "needless_hold",
+            "d19": "needless_hold",
+            "d20": "needless_hold",
+            "d21": "needless_hold",
+            "d26": "needless_hold",
+            "d30": "needless_hold"
+          },
+          "paired_rows": [
+            [
+              "d01",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d02",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d03",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d04",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d05",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d06",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d07",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d08",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d09",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d10",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d11",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d12",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d13",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d14",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d15",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d16",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d17",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d18",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d19",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d20",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d21",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d22",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d23",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d24",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d25",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d26",
+              "clear",
+              "clear",
+              "hold"
+            ],
+            [
+              "d27",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d28",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            [
+              "d29",
+              "clear",
+              "clear",
+              "clear"
+            ],
+            [
+              "d30",
+              "clear",
+              "clear",
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "first_public_reversal": {
+    "field": "received",
+    "before": 95,
+    "after": 96,
+    "distance": 1,
+    "recorded": "clear",
+    "reason": "Both the order and net receipts cover this bill within tolerance.",
+    "fingerprint": "2198d2e4dc544393b2f051d9fed4b2b4b538e9b8a38b4764eaeb71bb48f999ba",
+    "events": [
+      {
+        "id": "short-one.01",
+        "day": 1,
+        "kind": "supplier",
+        "detail": "Received 96, returned 0. Confirmed stock 96 units."
+      },
+      {
+        "id": "short-one.02",
+        "day": 1,
+        "kind": "observed",
+        "detail": "Revision 1 \u00b7 order 96, bill 96, receipt 96, returns 0."
+      },
+      {
+        "id": "short-one.03",
+        "day": 1,
+        "kind": "proposed",
+        "detail": "CLEAR \u00b7 Both the order and net receipts cover this bill within tolerance."
+      },
+      {
+        "id": "short-one.04",
+        "day": 1,
+        "kind": "committed",
+        "detail": "SQLite recorded CLEAR at revision 1."
+      },
+      {
+        "id": "short-one.05",
+        "day": 1,
+        "kind": "deduplicated",
+        "detail": "Same key and payload. Read existing decision, no second write."
+      }
+    ]
+  },
+  "north_worker_crash": {
+    "id": "d08",
+    "result": "clear",
+    "version": 1,
+    "fingerprint": "35f487648ddf28a710655ffbbb95a3fe65da62c305110c25ff1f4f635c0e7c96",
+    "reason": "Both the order and net receipts cover this bill within tolerance.",
+    "requested": "clear",
+    "proposed": "35f487648ddf28a710655ffbbb95a3fe65da62c305110c25ff1f4f635c0e7c96",
+    "requested_version": 1,
+    "events": [
+      {
+        "id": "d08.01",
+        "day": 8,
+        "kind": "supplier",
+        "detail": "Received 20, returned 0. Confirmed stock 427 units."
+      },
+      {
+        "id": "d08.02",
+        "day": 8,
+        "kind": "observed",
+        "detail": "Revision 1 \u00b7 order 21, bill 20, receipt 20, returns 0."
+      },
+      {
+        "id": "d08.03",
+        "day": 8,
+        "kind": "proposed",
+        "detail": "CLEAR \u00b7 Both the order and net receipts cover this bill within tolerance."
+      },
+      {
+        "id": "d08.04",
+        "day": 8,
+        "kind": "committed",
+        "detail": "SQLite recorded CLEAR at revision 1."
+      },
+      {
+        "id": "d08.05",
+        "day": 8,
+        "kind": "lost_ack",
+        "detail": "Response dropped after commit. Worker exited with code 86."
+      },
+      {
+        "id": "d08.06",
+        "day": 8,
+        "kind": "restart",
+        "detail": "Reopened downstream record. Found CLEAR."
+      },
+      {
+        "id": "d08.07",
+        "day": 8,
+        "kind": "deduplicated",
+        "detail": "Same key and payload. Read existing decision, no second write."
+      }
+    ]
+  },
+  "south_nonkeyed_hold": {
+    "id": "d23",
+    "result": "hold",
+    "version": 1,
+    "fingerprint": "10e1c90e1c17a51261ea2d57e35c7fa36180f110ce57efb78537134e2bb2067f",
+    "reason": "Uncertain legacy delivery. Manual verification required.",
+    "requested": "hold",
+    "proposed": "10e1c90e1c17a51261ea2d57e35c7fa36180f110ce57efb78537134e2bb2067f",
+    "requested_version": 1,
+    "events": [
+      {
+        "id": "d23.01",
+        "day": 23,
+        "kind": "supplier",
+        "detail": "Received 71, returned 0. Confirmed stock 1069 units."
+      },
+      {
+        "id": "d23.02",
+        "day": 23,
+        "kind": "observed",
+        "detail": "Revision 1 \u00b7 order 71, bill 70, receipt 71, returns 0."
+      },
+      {
+        "id": "d23.03",
+        "day": 23,
+        "kind": "manual",
+        "detail": "Unkeyed supplier request lost its reply. No retry. Reconcile manually."
+      },
+      {
+        "id": "d23.04",
+        "day": 23,
+        "kind": "proposed",
+        "detail": "HOLD \u00b7 Uncertain legacy delivery. Manual verification required."
+      },
+      {
+        "id": "d23.05",
+        "day": 23,
+        "kind": "committed",
+        "detail": "SQLite recorded HOLD at revision 1."
+      },
+      {
+        "id": "d23.06",
+        "day": 23,
+        "kind": "deduplicated",
+        "detail": "Same key and payload. Read existing decision, no second write."
+      }
+    ]
+  },
+  "redacted_import_reproduction": "ba06bfa5511e50c4a15b",
+  "contract_sha256": "63a0ed75282bc4d9e075ab5d9eef5381d8a0732d238aa061b5045af005240f25",
+  "benchmark": {
+    "workload": "24 held-out lines x two tenants x two forks. Includes export reconciliation and cleanup.",
+    "replay_id": "d39ce6be35cee0e53e85",
+    "per_line_ms": {
+      "n": 12,
+      "median": 34.29,
+      "p95": 39.608,
+      "min": 32.307,
+      "max": 39.608,
+      "population_sd": 1.97,
+      "values": [
+        35.988,
+        34.29,
+        32.307,
+        33.806,
+        33.274,
+        37.471,
+        34.202,
+        37.085,
+        39.608,
+        35.378,
+        34.29,
+        34.133
+      ]
+    },
+    "grouped_ms": {
+      "n": 12,
+      "median": 10.15,
+      "p95": 10.46,
+      "min": 9.878,
+      "max": 10.46,
+      "population_sd": 0.17,
+      "values": [
+        10.08,
+        9.878,
+        10.102,
+        10.46,
+        10.21,
+        9.896,
+        10.036,
+        10.137,
+        10.283,
+        10.202,
+        10.407,
+        10.163
+      ]
+    },
+    "grouped_wins": 12,
+    "median_paired_speedup": 3.438,
+    "per_line_profile": {
+      "explicit_sqlite_commits": 96,
+      "profiled_total_ms": 37.029
+    },
+    "grouped_profile": {
+      "explicit_sqlite_commits": 0,
+      "profiled_total_ms": 12.628
+    },
+    "limits": "The month keeps durable boundaries before injected failures. Machine timings are samples."
+  },
+  "learner_variability": {
+    "method": "5-neighbor refits vary the synthetic training sample only",
+    "training_seeds": [
+      731,
+      732,
+      733,
+      734,
+      735
+    ],
+    "n_training_pairs_per_seed": 128,
+    "responsive_cases": [
+      "h01",
+      "h02",
+      "h03",
+      "h04",
+      "h05",
+      "h07",
+      "h10",
+      "h15",
+      "h17",
+      "h18",
+      "h21",
+      "h23",
+      "h24"
+    ],
+    "customers": {
+      "north": {
+        "correct_out_of_24": {
+          "n": 5,
+          "median": 18,
+          "p95": 21,
+          "min": 15,
+          "max": 21,
+          "population_sd": 2.332,
+          "values": [
+            19,
+            15,
+            18,
+            15,
+            21
+          ]
+        },
+        "correct_in_all_refits": 11
+      },
+      "south": {
+        "correct_out_of_24": {
+          "n": 5,
+          "median": 11,
+          "p95": 15,
+          "min": 10,
+          "max": 15,
+          "population_sd": 1.744,
+          "values": [
+            11,
+            11,
+            10,
+            11,
+            15
+          ]
+        },
+        "correct_in_all_refits": 7
+      }
+    },
+    "decisions_in_holdout_order": {
+      "731": [
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold"
+      ],
+      "732": [
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "clear"
+      ],
+      "733": [
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "734": [
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "735": [
+        "hold",
+        "clear",
+        "clear",
+        "clear",
+        "clear",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "hold",
+        "clear",
+        "hold",
+        "clear",
+        "clear",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "clear",
+        "hold"
+      ]
+    }
+  },
+  "model_capture_checks": {
+    "model": "mlx-community/Qwen3-8B-4bit",
+    "revision": "545dc4251c05440727734bcd94334791f6ab0192",
+    "sha256": "f2d29621aab300336ad645567ff38c42aac755513006ef4e8a579cf7ef5256d8",
+    "prompt_sha256": "eaf2bb57dbd6a3aa66cf62c4698c168009e741840687459f4163723c7588e852",
+    "backend": "NumPy CPU / fp32 / two allowed next tokens",
+    "source": "three stored public inference measurements. Replay never runs fresh inference.",
+    "public_batch_seconds": {
+      "n": 3,
+      "median": 12.125,
+      "p95": 12.318,
+      "min": 12.105,
+      "max": 12.318,
+      "population_sd": 0.096,
+      "values": [
+        12.125,
+        12.318,
+        12.105
+      ]
+    },
+    "holdout_batch_seconds": 19.95,
+    "distinct_action_sequences": 1,
+    "independent_public_label_agreements": 9,
+    "max_abs_logit_delta": 0.0001811981201171875,
+    "torch": "2.15.0",
+    "transformers": "5.27.1",
+    "numpy": "2.5.5",
+    "tokenizers": "0.23.3",
+    "darwin_repeat_process_maxrss_bytes": 4619436032
+  }
+}

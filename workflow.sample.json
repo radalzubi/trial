@@ -1,0 +1,14 @@
+{
+  "schema": "workflow.v2",
+  "tenant": "north",
+  "policy": "three_way",
+  "tolerance": 0,
+  "revision": 1,
+  "preconditions": ["quantity.v1", "single_line", "same_unit", "matched_price"],
+  "permissions": ["line.read", "quantity.record"],
+  "effects": ["quantity.decision.v1"],
+  "examples": [
+    {"ordered": 96, "billed": 96, "received": 96, "returned": 0, "decision": "clear"},
+    {"ordered": 96, "billed": 96, "received": 95, "returned": 0, "decision": "hold"}
+  ]
+}

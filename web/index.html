@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ee">
+<title>Trial · Release review</title>
+<link rel="stylesheet" href="trial.css">
+<link rel="icon" href="mark.svg">
+<script defer src="trial.js"></script>
+</head>
+<body>
+<header>
+ <div class="wrap rail">
+  <a href="/" class="wordmark"><img src="mark.svg" alt="" width="33" height="33">Trial</a>
+  <span class="mono nav-label">Release review</span>
+  <div class="tools">
+   <button id="open-import" class="boundary"><span aria-hidden="true">↑</span> Import<span class="wide"> rule</span></button>
+   <button id="export" class="solid" disabled>Export<span class="wide"> verdict</span> <span aria-hidden="true">↓</span></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="intro">
+  <div>
+   <div class="mono over"><span class="dot"></span> Offline simulation <span class="sep">/</span> Quantity checks</div>
+   <h1 id="title">Who gets the receipt check?</h1>
+   <p id="subhead">Comparing saved decisions from two copies of the same ERP.</p>
+  </div>
+  <nav class="sets" aria-label="Evaluation set">
+   <button data-suite="public" aria-pressed="true">9 public</button>
+   <button data-suite="holdout" aria-pressed="false">24 held out</button>
+   <button data-suite="month" aria-pressed="false">30 days</button>
+  </nav>
+ </section>
+ <div class="rulebar">
+  <span class="mono">Order only <span class="arrow">→</span></span>
+  <select id="agent" aria-label="Candidate">
+   <option value="workflow">Order + receipt</option>
+   <option value="nearest">5-neighbor classifier</option>
+   <option value="qwen">Qwen3-8B · saved run</option>
+  </select>
+  <div class="tools">
+   <button id="price" class="textbtn">Edit costs</button>
+   <button id="rerun" class="textbtn"><span aria-hidden="true">↻</span> Rerun</button>
+  </div>
+ </div>
+ <p id="special" hidden></p>
+ <div id="notice" role="alert" hidden></div>
+ <div id="busy" class="mono" role="status">Starting local review…</div>
+ <div id="cards" class="cards"></div>
+ <div id="legend" class="legend" hidden>
+  <span><i class="fix"></i> Fixed</span><span><i class="fail"></i> Regressed</span><span><i class="even"></i> Still correct</span><span><i class="miss"></i> Still wrong</span>
+  <span class="hint">Select a case or press J / K</span>
+ </div>
+ <section id="evidence" aria-label="Selected case" tabindex="-1" hidden>
+  <article id="paper"></article>
+  <article id="trace"></article>
+ </section>
+ <section id="event-area" hidden>
+  <details id="events"><summary>Saved ERP records</summary><div id="event-list"></div></details>
+ </section>
+ <section id="review" hidden>
+  <div class="summary-row"><h2 id="review-name">Case register</h2>
+   <label><input id="failures" type="checkbox"> Errors and unresolved cases only</label>
+  </div>
+  <div id="matrix"></div>
+ </section>
+ <details id="method">
+  <summary>What the verdict covers</summary>
+  <p>The baseline checks the order. The proposed rule also checks net receipts. Both require known quantities. North requires receipt coverage. South permits early billing within the order. Prices and units match. Tolerance is zero in the built-in rules.</p>
+  <p>Public labels come from nine original examples. A separate reviewer wrote 24 synthetic cases after the agents were frozen. They are now visible. The 30-day calendar tests recovery and permissions with a different hand-labeled set. No customer records or external actions.</p>
+  <p>The sandbox scores the committed quantity decision after duplicate delivery. A false clear violates the customer rule. Blocked attempts and manual holds remain visible even when the score is perfect. A fixture pass authorizes no real release.</p>
+  <p id="limits"></p>
+ </details>
+</main>
+<footer class="wrap"><span class="mono" id="stamp">Trial · Local only</span><button id="clear" class="textbtn">Erase session</button></footer>
+<dialog id="import-dialog" aria-labelledby="import-title">
+ <form id="import-form">
+  <span class="mono">Local sandbox</span>
+  <h2 id="import-title">Review an outside rule</h2>
+  <p>Choose the authorized distributor first. Trial accepts Imprint and third-party workflow.v1 or workflow.v2 JSON. Up to 4 KiB. Use synthetic examples only.</p>
+  <label>Distributor<select id="tenant"><option value="north">North</option><option value="south">South</option></select></label>
+  <label>Workflow file<input type="file" id="file" accept=".json,application/json" required></label>
+  <p>Examples are validated, then excluded from grading. Starting a new review clears the prior run and its challenges.</p>
+  <p class="error" role="alert" hidden></p>
+  <div class="buttons"><button class="boundary cancel" type="button">Cancel</button><button class="solid">Run review</button></div>
+ </form>
+</dialog>
+<dialog id="price-dialog" aria-labelledby="price-title">
+ <form id="price-form">
+  <span class="mono">Scenario assumptions · USD</span>
+  <h2 id="price-title">Price each error</h2>
+  <p>These are illustrative costs per decision. Editing them changes the comparison for both forks. Even a zero-cost error still blocks the gate.</p>
+  <label>False clearance<input type="number" min="0" max="100000" step="1" id="false" required></label>
+  <label>Unnecessary hold<input type="number" min="0" max="100000" step="1" id="needless" required></label>
+  <p class="error" role="alert" hidden></p>
+  <div class="buttons"><button class="boundary cancel" type="button">Cancel</button><button class="solid">Recalculate</button></div>
+ </form>
+</dialog>
+<dialog id="challenge-dialog" aria-labelledby="challenge-title">
+ <form id="challenge-form">
+  <span class="mono" id="challenge-id"></span>
+  <h2 id="challenge-title">Challenge the score</h2>
+  <p id="challenge-text"></p>
+  <label>Reason<select id="reason"></select></label>
+  <p>The alternative label applies to both versions in this run. The frozen label stays in the verdict. Unresolved changes block the gate.</p>
+  <p class="error" role="alert" hidden></p>
+  <div class="buttons"><button class="boundary cancel" type="button">Cancel</button><button id="apply" class="solid">Apply</button></div>
+ </form>
+</dialog>
+<dialog id="erase-dialog" aria-labelledby="erase-title">
+ <form id="erase-form">
+  <h2 id="erase-title">Erase this local review?</h2>
+  <p>This removes the temporary ERP files and current challenges. Exported verdict files stay on your device.</p>
+  <p class="error" role="alert" hidden></p>
+  <div class="buttons"><button type="button" class="boundary cancel">Cancel</button><button class="solid">Erase session</button></div>
+ </form>
+</dialog>
+<noscript>Enable JavaScript to compare the two local database copies.</noscript>
+</body>
+</html>

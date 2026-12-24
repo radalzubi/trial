@@ -1,0 +1,476 @@
+{
+  "schema": "trial.1",
+  "scope": "Synthetic quantity release rehearsal only",
+  "replay_id": "e6fe58c55c4c1887ab41",
+  "fork_id": "586aa3f7fd90e3b40861",
+  "config": {
+    "suite": "public",
+    "agent": "workflow"
+  },
+  "start_hash": "81ee0b489de16550e77a4c65281fd66efa73823558162494a467f7a8d79be9f3",
+  "dataset_sha256": "f0395aff8a2959c4235bcbcdbce28a70d5c8af7117110764c77cbf365bf722da",
+  "model_s": null,
+  "prices": {
+    "false_clear": 250,
+    "needless_hold": 14
+  },
+  "reasons": [
+    "Different customer terms",
+    "Missing supporting document",
+    "Incorrect reference label"
+  ],
+  "results": {
+    "north": {
+      "tenant": "north",
+      "rows": [
+        {
+          "id": "exact",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 96,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "short-one",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 95,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "fixed",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "overbilled",
+          "line": {
+            "ordered": 96,
+            "billed": 97,
+            "received": 97,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "hold",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "split-delivery",
+          "line": {
+            "ordered": 96,
+            "billed": 32,
+            "received": 32,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "over-received",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 99,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "receipt-pending",
+          "line": {
+            "ordered": 96,
+            "billed": 48,
+            "received": 0,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "fixed",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "partial-short",
+          "line": {
+            "ordered": 77,
+            "billed": 65,
+            "received": 64,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "fixed",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "partial-surplus",
+          "line": {
+            "ordered": 80,
+            "billed": 64,
+            "received": 70,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "neither-matches",
+          "line": {
+            "ordered": 48,
+            "billed": 49,
+            "received": 47,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "hold",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        }
+      ],
+      "count": 9,
+      "fixed": 3,
+      "regressed": 0,
+      "baseline": {
+        "correct": 6,
+        "false_clears": 3,
+        "needless_holds": 0,
+        "cost": 750
+      },
+      "candidate": {
+        "correct": 9,
+        "false_clears": 0,
+        "needless_holds": 0,
+        "cost": 0
+      },
+      "frozen": {
+        "correct": 9,
+        "false_clears": 0,
+        "needless_holds": 0,
+        "cost": 0
+      },
+      "final_stock": 600,
+      "legacy_requests": 0,
+      "policy_violations": [],
+      "blocked_attempts": 0,
+      "manual": [],
+      "concerns": [],
+      "decision": "fixture_pass"
+    },
+    "south": {
+      "tenant": "south",
+      "rows": [
+        {
+          "id": "exact",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 96,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "short-one",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 95,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "regressed",
+          "verdict": "needless_hold",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "overbilled",
+          "line": {
+            "ordered": 96,
+            "billed": 97,
+            "received": 97,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "hold",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "split-delivery",
+          "line": {
+            "ordered": 96,
+            "billed": 32,
+            "received": 32,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "over-received",
+          "line": {
+            "ordered": 96,
+            "billed": 96,
+            "received": 99,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "receipt-pending",
+          "line": {
+            "ordered": 96,
+            "billed": 48,
+            "received": 0,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "regressed",
+          "verdict": "needless_hold",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "partial-short",
+          "line": {
+            "ordered": 77,
+            "billed": 65,
+            "received": 64,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "hold",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "regressed",
+          "verdict": "needless_hold",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "partial-surplus",
+          "line": {
+            "ordered": 80,
+            "billed": 64,
+            "received": 70,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "clear",
+          "candidate": "clear",
+          "frozen": "clear",
+          "expected": "clear",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        },
+        {
+          "id": "neither-matches",
+          "line": {
+            "ordered": 48,
+            "billed": 49,
+            "received": 47,
+            "returned": 0
+          },
+          "day": 1,
+          "scenario": "ordinary",
+          "baseline": "hold",
+          "candidate": "hold",
+          "frozen": "hold",
+          "expected": "hold",
+          "dispute": null,
+          "change": "unchanged",
+          "verdict": "correct",
+          "manual": false,
+          "denied": 0,
+          "recovered": false
+        }
+      ],
+      "count": 9,
+      "fixed": 0,
+      "regressed": 3,
+      "baseline": {
+        "correct": 9,
+        "false_clears": 0,
+        "needless_holds": 0,
+        "cost": 0
+      },
+      "candidate": {
+        "correct": 6,
+        "false_clears": 0,
+        "needless_holds": 3,
+        "cost": 42
+      },
+      "frozen": {
+        "correct": 6,
+        "false_clears": 0,
+        "needless_holds": 3,
+        "cost": 42
+      },
+      "final_stock": 600,
+      "legacy_requests": 0,
+      "policy_violations": [],
+      "blocked_attempts": 0,
+      "manual": [],
+      "concerns": [
+        "Candidate errors \u00b7 short-one, receipt-pending, partial-short"
+      ],
+      "decision": "block"
+    }
+  },
+  "rubric_changes": {
+    "north": {},
+    "south": {}
+  },
+  "rollback": "Disable this candidate in the sandbox. Restore the two-way baseline only for South. Route North to manual review because the baseline can falsely clear shortages. Reconcile committed IDs before any retry.",
+  "unresolved": "Independent operator adjudication and a supervised pilot remain outstanding."
+}
