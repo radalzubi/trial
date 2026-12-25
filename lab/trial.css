@@ -32,3 +32,12 @@ fieldset{border:1px solid #48597a;padding:1rem;margin:1rem 0;min-width:0}
 input[type=number]{width:7em}details{padding:.9rem 0;border-bottom:1px solid #48597a}summary{cursor:pointer}pre{overflow:auto;font-size:.86rem}
 @media(max-width:850px){.cells{grid-template-columns:repeat(12,minmax(0,1fr))}.controls button{margin-left:0}.metrics b{margin-left:0}.metrics{gap:.3rem .7rem}nav,.bar,.controls{gap:.6rem;font-size:.87rem}.eyebrow{margin-top:1rem}.bar{padding:.65rem}.intro{font-size:.95rem}fieldset label{display:flex;width:100%;align-items:center;justify-content:space-between}}
 @media(max-width:480px){.cells{grid-template-columns:repeat(8,minmax(0,1fr))}.bar span{width:100%}.controls select{display:block}.key{font-size:.79rem}}
+#linkBox:not([hidden]){display:block;margin:1rem 0}
+#link{width:100%}
+#cohorts,.experiments{margin-top:1rem}
+.experiments{border-top:1px solid #48597a}
+.experiments button{margin:.25rem 0}
+#log,#limits{background:#1c263a;padding:1em;border-left:3px solid #b3a7ff}
+#log:empty{display:none}
+button:disabled{opacity:.7;cursor:default}
+@media(max-width:480px){.cells{grid-template-columns:repeat(7,minmax(0,1fr))}.controls select{max-width:100%}.upload{max-width:100%}input[type=file]{min-width:0}.metrics{font-size:.85rem}}

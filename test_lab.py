@@ -47,7 +47,9 @@ console.log(JSON.stringify(results));
         program = """
 const assert = require("node:assert/strict");
 const W = require("./lab/workflow.js");
-const {compare} = require("./lab/replay.js");
+const {compare,bounds,opposite} = require("./lab/replay.js");
+assert.deepEqual(bounds(80,84),{fixed:84,percent:84,byUnits:"clear",byRate:"clear"});
+assert.deepEqual(bounds(40,43),{fixed:44,percent:42,byUnits:"clear",byRate:"hold"});
 const data = require("./holdout.json"), rule = require("./workflow.sample.json");
 const fs = require("fs");
 assert.deepEqual(fixtures, data);
@@ -65,6 +67,13 @@ assert.equal(score("north","actual",true).pass,false);
 assert.equal(compare(rule,data,"south",{...costs,hold:0}).pass,false);
 assert.throws(()=>compare(rule,data,"south",{...costs,hold:-1}));
 assert.throws(()=>compare(rule,data,"other",costs));
+for(const x of data) for(const policy of ["two_way","three_way"]) for(let tolerance=0;tolerance<=20;tolerance++){
+  const w = {policy,tolerance}, y=opposite(w,x);
+  if(y===null) {assert.equal(x.received-x.returned+tolerance,0);continue;}
+  assert.notEqual(W.decide(w,x),W.decide(w,y));
+  const next={...y,billed:y.billed+Math.sign(x.billed-y.billed)};
+  assert.equal(W.decide(w,x),W.decide(w,next));
+}
 const x = data[0];
 const copy = W.create("north","three_way",0,[{ordered:x.ordered,received:x.received,
   billed:x.billed,returned:x.returned,decision:"hold"}]);
@@ -73,3 +82,7 @@ assert.equal(compare(copy,[x],"north",costs).pass,false);
 assert.equal(compare(rule,[{...x,received:null}],"north",costs,"actual",true).reviews,1);
 """
         subprocess.check_call(["node", "-e", Path("lab/data.js").read_text() + program])
+
+    def test_captured_crash(self):
+        import lab_capture
+        self.assertEqual(Path("lab/crash.js").read_text(), lab_capture.capture())

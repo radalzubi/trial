@@ -5,6 +5,9 @@ const symbols={fix:"+",regression:"−",error:"×",review:"?",same:"·"};
 let rule, selected, generation=0;
 
 function display() {
+  el("linkBox").hidden=true;
+  el("share").disabled=el("find").disabled=el("flip").disabled=true;
+  el("advice").textContent=el("flipResult").textContent="";
   if (!rule) return;
   el("cohorts").replaceChildren();
   el("trace").replaceChildren();
@@ -26,6 +29,10 @@ function display() {
     return s.tenant.toUpperCase()+" "+(delta===0?"unchanged":usd(Math.abs(delta))+(delta>0?" more":" less"));
   }).join("  /  ");
   el("summary").textContent=summary+" per cohort vs baseline · "+scores[0].excluded+" teaching matches excluded";
+  el("share").disabled=false;
+  el("advice").textContent="Restoring order-only would repeat "+scores.map(s=>
+    (s.rows.length-s.before)+" "+s.tenant+" errors").join(" and ")+
+    ". If the prior policy still fails, pause automation and review those bills manually.";
   const policy=chosen==="actual"?rule:{policy:chosen==="order"?"two_way":"three_way",tolerance:0};
   for(const s of scores) {
     const title=document.createElement("div");
@@ -49,6 +56,17 @@ function display() {
       b.setAttribute("aria-pressed","false");
       b.onclick=()=>{
         selected=s.tenant+x.name;
+        el("linkBox").hidden=true;
+        el("flipResult").textContent="";
+        const flip=Replay.opposite(policy,x);
+        el("flip").disabled=!flip;
+        el("flip").textContent=flip?"Try "+flip.billed+" billed":"No positive bill reverses this rule";
+        el("flip").onclick=()=>{
+          const result=Workflow.decide(policy,flip);
+          const abstain=guard&&result!==Workflow.decide({policy:"two_way",tolerance:0},flip);
+          el("flipResult").textContent="Candidate turns to "+result+
+            (abstain?" before manual review":"")+". Changed bill only. Original score preserved.";
+        };
         document.querySelectorAll(".cells button").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
         const net=x.received-x.returned;
         const limit=policy.policy==="two_way"?x.ordered:Math.min(x.ordered,net);
@@ -57,12 +75,19 @@ function display() {
         <p>Candidate limit ${limit} + ${policy.tolerance} = ${limit+policy.tolerance}
         (${policy.policy==="two_way"?"order":"lower of order and net receipts"}).
         ${r.after==="review"?"Disagreement goes to a reviewer.":""}
-        Expected <strong>${r.want}</strong>. Cost ${usd(r.baseCost)} → ${usd(r.cost)}.</p>`;
+        Expected <strong>${r.want}</strong>. Cost ${usd(r.baseCost)} → ${usd(r.cost)}.</p>
+        <a href="https://github.com/radalzubi/trial/blob/main/holdout.json#L${2+9*fixtures.indexOf(x)}-L${9+9*fixtures.indexOf(x)}">Case ${x.name}</a> ·
+        <a href="https://github.com/radalzubi/trial/blob/main/lab/replay.js#L6-L30">Scorer</a> ·
+        <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py#L49">Failure tests</a>`;
       };
       cells.append(b);
       if (selected===s.tenant+x.name) b.click();
     }
   }
+  const first=document.querySelector(".cells .regression");
+  el("find").disabled=!first;
+  el("find").textContent=first?"Find a regression":"No new regression";
+  el("find").onclick=()=>{first.click(); first.focus();};
   if (!el("trace").textContent) document.querySelector(".cells .regression, .cells .fix, .cells .error, .cells .review")?.click();
   if (!el("trace").textContent) document.querySelector(".cells button")?.click();
 }
@@ -72,18 +97,32 @@ function reject() {
   el("source").textContent="No active workflow";
   el("error").textContent="Import blocked. Supply a valid UTF-8 workflow.v2 file (≤4 KiB) with consistent examples.";
 }
-function apply(raw,origin) {
+function apply(raw,origin,settings) {
   try {rule=Workflow.parse(raw);} catch {reject();return;}
   el("source").textContent=`${origin} · ${rule.tenant} r${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
   selected=null;
   el("panel").hidden=false;
   el("policy").value="actual";el("guard").checked=false;
+  if(settings) {
+    const [mode,manual,key,...prices]=settings;
+    if(!["actual","order","receipt"].includes(mode)||typeof manual!=="boolean"
+      ||typeof key!=="string"||!/^(north|south)h(0[1-9]|1[0-9]|2[0-4])$/.test(key)
+      ||prices.length!==3||prices.some(n=>!Number.isInteger(n)||n<0||n>100000)) return reject();
+    el("policy").value=mode;el("guard").checked=manual;selected=key;
+    ["clear","hold","review"].forEach((k,i)=>el(k).value=prices[i]);
+  }
   el("json").textContent=JSON.stringify(rule,null,2);
   display();
 }
 function openLink() {
   generation++;
   if (!location.hash) return apply(JSON.stringify(sample),"Sample");
+  if(location.hash.startsWith("#replay=")&&location.hash.length<=13000) {
+    try {
+      const [workflow,...settings]=JSON.parse(decodeURIComponent(location.hash.slice(8)));
+      return apply(workflow,"Replay",settings);
+    } catch {return reject();}
+  }
   if(!location.hash.startsWith("#workflow=")||location.hash.length>12300) return reject();
   let raw;
   try {raw=decodeURIComponent(location.hash.slice(10));} catch {return reject();}
@@ -106,6 +145,30 @@ for(const k of ["clear","hold","review"]) el(k).oninput=display;
 el("rollback").onclick=()=>{
   el("policy").value="order";el("guard").checked=false;display();
   el("summary").textContent+=" · Simulation rolled back";
+};
+el("share").onclick=()=>{
+  const state=[JSON.stringify(rule),el("policy").value,el("guard").checked,selected,
+    ...["clear","hold","review"].map(k=>el(k).valueAsNumber)];
+  el("link").value=location.href.split("#")[0]+"#replay="+encodeURIComponent(JSON.stringify(state));
+  el("linkBox").hidden=false;el("link").select();
+};
+function probe(received,billed) {
+  const r=Replay.bounds(received,billed);
+  el("limits").textContent=`${billed} billed · +4 permits ${r.fixed} → ${r.byUnits}. 5% permits ${r.percent} → ${r.byRate}. `+
+    (r.byUnits===r.byRate?"Agreement at this size hides a difference.":"A fixed allowance would clear one unit too many under the percentage policy.");
+}
+el("large").onclick=()=>probe(80,84);
+el("small").onclick=()=>probe(40,43);
+probe(80,84);
+let eventIndex=3;
+el("next").onclick=()=>{
+  const event=crashTrace[eventIndex++];
+  el("log").textContent=event.id+" · "+event.detail;
+  if(eventIndex===crashTrace.length) eventIndex=3;
+  el("next").textContent=["Replay crash","Lose the reply","Restart worker","Retry same key"][eventIndex-3];
+};
+el("isolate").onclick=()=>{
+  el("log").textContent=isolatedRetry+" Recorded in the separate nine-case replay. All nine decisions remained in place. Public policy comparisons grant no customer access.";
 };
 window.addEventListener("hashchange",openLink);
 openLink();

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trial · Release control</title>
 <link rel="stylesheet" href="trial.css">
-<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="trial.js"></script>
+<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="trial.js"></script>
 </head><body>
 <header><strong>◫ Trial</strong><nav><a href="../imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
@@ -20,14 +20,34 @@
 <label><input type="checkbox" id="guard"> Abstain on disagreements</label>
 <button id="rollback">Roll back to order-only</button></div>
 <p id="summary" role="status"></p>
+<button id="find">Find a regression</button> <button id="share">Share replay</button>
+<label id="linkBox" hidden>Replay URL · includes synthetic examples and costs <input id="link" type="text" readonly></label>
 <div id="cohorts"></div>
 <div class="key"><span class="fix">+ Fixed</span><span class="regression">− Regression</span><span class="error">× Still wrong</span><span class="review">? Manual</span><span>· Still correct</span></div>
 <article id="trace" aria-live="polite"></article>
+<button id="flip">Flip the bill</button><p id="flipResult" role="status"></p>
+<p id="advice"></p>
 <fieldset><legend>Assumed cost per case · USD</legend>
 <label>Wrong clearance <input type="number" id="clear" min="0" max="100000" value="250" required></label>
 <label>Needless hold <input type="number" id="hold" min="0" max="100000" value="14" required></label>
 <label>Manual review <input type="number" id="review" min="0" max="100000" value="8" required></label></fieldset>
 <details><summary>Inspect the imported rule</summary><pre id="json"></pre></details>
+</section>
+<section class="experiments" aria-label="Independent failure demonstrations">
+<h2>Would +4 always equal 5%?</h2>
+<p>Test a separate receipt policy on a 100-unit order. Both checks round down to whole units. The percentage rule cannot be expressed in workflow.v2.</p>
+<button id="large">84 billed / 80 received</button>
+<button id="small">43 billed / 40 received</button>
+<p role="status" id="limits"></p>
+<a href="https://github.com/radalzubi/trial/blob/main/EXTERNAL.md">Worked examples</a> ·
+<a href="https://github.com/radalzubi/trial/blob/main/vendor_check.py#L35-L41">Negative control</a>
+<h2>Can a retry write twice?</h2>
+<p>Step through a recorded SQLite run of North's day 8, separate from your import. The worker dies after committing. A replay must find the same customer, invoice, revision and payload.</p>
+<button id="next">Replay crash</button> <button id="isolate">Try a different customer</button>
+<p id="log" role="status"></p>
+<p><a href="https://github.com/radalzubi/trial/blob/main/erp.py#L205-L225">Crash worker and retry</a> ·
+<a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L198-L239">Crash and isolation tests</a> ·
+<a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L246-L260">Session checks</a></p>
 </section>
 <details><summary>Scoring, scope and rollback</summary>
 <p>The public <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24-case holdout</a> has two frozen labels per case. Matching demonstration quantities are excluded. The file's tenant receives the actual evaluation. The other row applies only the policy and allowance to public fixtures as a hypothetical comparison. No tenant access is granted.</p>

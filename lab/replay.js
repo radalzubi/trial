@@ -28,6 +28,16 @@ const Replay = (() => {
       reviews:total(r=>r.change==="review"), regressions:total(r=>r.change==="regression"),
       fixes:total(r=>r.change==="fix")};
   }
-  return {compare};
+  function bounds(received,billed) {
+    const fixed=received+4, percent=Math.floor(received*105/100);
+    return {fixed,percent,byUnits:billed<=fixed?"clear":"hold",byRate:billed<=percent?"clear":"hold"};
+  }
+  function opposite(policy,x) {
+    const limit=(policy.policy==="two_way"?x.ordered:Math.min(x.ordered,x.received-x.returned))+policy.tolerance;
+    const bill=x.billed>limit?limit:limit+1;
+    if(bill<1||bill>1000000) return null;
+    return {...x,billed:bill};
+  }
+  return {compare,bounds,opposite};
 })();
 if (typeof module !== "undefined") module.exports=Replay;
