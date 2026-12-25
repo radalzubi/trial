@@ -15,9 +15,15 @@ BASE = {"imprint":"58f07ef", "trial":"3df08c0"}
 
 def files(name, old):
     repo = HERE.parent / name
-    return {name + "/" + f.name: (subprocess.check_output(
-        ["git", "show", BASE[name]+":lab/"+f.name], cwd=repo) if old else f.read_bytes())
-        for f in (repo/"lab").iterdir() if f.is_file() and not (old and f.name=="crash.js")}
+    if old:
+        # Read the historical tree, even when today's demo has extra assets.
+        names = subprocess.check_output(
+            ["git", "ls-tree", "--name-only", BASE[name] + ":lab"], cwd=repo, text=True)
+        return {name + "/" + f: subprocess.check_output(
+            ["git", "show", BASE[name] + ":lab/" + f], cwd=repo)
+            for f in names.splitlines()}
+    return {name + "/" + f.name: f.read_bytes()
+            for f in (repo / "lab").iterdir() if f.is_file()}
 
 
 def install(page, old=False):
