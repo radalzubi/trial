@@ -24,8 +24,9 @@
 <label><input type="checkbox" id="crashRace"> Crash after commit</label></div>
 <div class="raceButtons"><button id="race">Run both invoices →</button>
 <button id="retryWinner" hidden>Replay winner</button><button id="receiveMore" hidden>Receive 32 more</button>
-<button id="reconcile" hidden>Reconcile</button><button id="resetRace" hidden>Reset race</button></div></div>
+<button id="reconcile" hidden>Reconcile</button><button id="reverseRace" hidden>New race</button><button id="resetRace" hidden>Reset race</button></div></div>
 <p id="raceResult" role="status"></p>
+<p id="raceProof" hidden><a id="raceSource">Reservation logic</a> · <a id="raceTest">Failure test</a></p>
 <details id="raceInfo"><summary>Inspect the shared ledger and tests</summary>
 <p>Each invoice alone fits the order and net receipts. Different IDs defeat a duplicate-ID check. Each worker reads and reserves the remaining balance within a single IndexedDB transaction. With simultaneous arrivals the transaction order decides the winner. Reopening after a lost reply reads the committed state. Replaying the same ID cannot reserve twice.</p>
 <p>Each run uses its own synthetic purchase order. A reset deletes that run. This experiment is separate from workflow.v2 and the frozen holdout. It simulates reservations, never payments.</p>
@@ -58,7 +59,7 @@
 <article id="trace" aria-live="polite"></article>
 <div class="toolbar">
 <button id="flip">Flip the bill</button>
-<button id="other">Compare the other customer</button>
+<button id="other">Compare the other customer</button><button id="nextCase">Next invoice</button>
 <button id="inspectWorker">Retry this invoice ↓</button>
 </div>
 <p id="flipResult" role="status"></p>
@@ -94,7 +95,7 @@
 <code id="command"></code>
 <p><a href="https://github.com/radalzubi/trial/blob/main/lab/delivery.js">Browser ledger</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/replay_worker.py">SQLite reproduction</a> ·
-<a href="https://github.com/radalzubi/trial/blob/main/test_lab.py#L90">Failure tests</a></p>
+<a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/test_lab.py#L93-L133">Failure tests</a></p>
 </details>
 </section>
 <p id="advice"></p>
@@ -127,4 +128,5 @@
 <p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
 </details>
 </details>
+<p><a href="https://radalzubi.github.io/radalzubi/tallam/index.html">Next experiment · Tallam →</a></p>
 </main></body></html>

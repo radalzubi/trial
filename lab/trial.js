@@ -7,7 +7,7 @@ if (/\/trial\/(index\.html)?$/.test(location.pathname)) el("teach").href="../imp
 
 function display() {
   el("linkBox").hidden=true;
-  for(const id of ["share","find","flip","other","openWorker","inspectWorker","rollback"])
+  for(const id of ["share","find","flip","other","nextCase","openWorker","inspectWorker","rollback"])
     el(id).disabled=true;
   el("undoRollback").hidden=!previous;
   el("advice").textContent=el("flipResult").textContent="";
@@ -32,7 +32,7 @@ function display() {
     return s.tenant.toUpperCase()+" "+(delta===0?"unchanged":usd(Math.abs(delta))+(delta>0?" more":" less"));
   }).join("  /  ");
   el("summary").textContent=summary+" per cohort vs baseline · "+scores[0].excluded+" teaching matches excluded";
-  for(const id of ["share","other","openWorker","inspectWorker","rollback"])
+  for(const id of ["share","other","nextCase","openWorker","inspectWorker","rollback"])
     el(id).disabled=false;
   el("invoice").replaceChildren(...scores[0].rows.map(({x})=>new Option(x.name,x.name)));
   el("advice").textContent="Restoring order-only would repeat "+scores.map(s=>
@@ -68,6 +68,9 @@ function display() {
         selected=s.tenant+x.name;
         setTabStop(b);
         el("invoice").value=x.name;
+        const next=s.rows[(s.rows.indexOf(r)+1)%s.rows.length].x.name;
+        el("nextCase").textContent="Next invoice · "+next;
+        el("nextCase").onclick=()=>chooseCase(s.tenant+next);
         Recovery.bind(rule,x);
         el("other").textContent="Compare "+(s.tenant==="north"?"South":"North")+" on "+x.name;
         el("openWorker").textContent="Crash a worker · "+x.name+" ↓";
@@ -94,9 +97,9 @@ function display() {
         ${r.after==="review"?"Disagreement goes to a reviewer.":""}
         Expected <strong>${r.want}</strong>. Cost ${usd(r.baseCost)} → ${usd(r.cost)}.</p>
         <p>${difference} ${r.change==="regression"?"The proposed change would introduce a new error.":r.change==="fix"?"This change would correct a baseline error.":""}</p>
-        <a href="https://github.com/radalzubi/trial/blob/main/holdout.json#L${2+9*fixtures.indexOf(x)}-L${9+9*fixtures.indexOf(x)}">Case ${x.name}</a> ·
-        <a href="https://github.com/radalzubi/trial/blob/main/lab/replay.js#L6-L30">Scorer</a> ·
-        <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py#L49">Failure tests</a>`;
+        <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/holdout.json#L${2+9*fixtures.indexOf(x)}-L${9+9*fixtures.indexOf(x)}">Case ${x.name}</a> ·
+        <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/lab/replay.js#L6-L31">Scorer</a> ·
+        <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/test_lab.py#${r.change==="review"?"L64-L67":r.change==="regression"?"L61-L63":"L57-L61"}">Scoring tests</a>`;
       };
       cells.append(b);
       if (selected===s.tenant+x.name) b.click();

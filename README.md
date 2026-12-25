@@ -2,13 +2,19 @@
 
 **[Run Trial →](https://radalzubi.github.io/radalzubi/trial/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-Try a stricter payment rule on the held-out invoices. Compare North and South before deciding whether to roll back.
+Two valid $800 bills compete for one delivery. Run the workers simultaneously, lose confirmation after commit and reconcile when another 32 cartons arrive. The [shared receipt](lab/receipt.js) uses IndexedDB transactions. Its [SQLite counterpart](reservations.py) tests the same balance with independent connections.
+
+Expand **Compare a rollout** to replay a workflow.v2 from [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) against 24 synthetic invoices. The sample corrects eight North errors but delays eight valid South bills. The single-line contract and the cumulative receipt experiment have separate state. No real payments occur.
+
+[Local setup, browser checks and limits](LAB.md) · [Reservation failures](test_reservations.py) · [Per-carton reference model](test_reference.py)
 
 [![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
 
+## Original replay and local ERP
+
 **[Open the original Trial demo](https://rad-alzubi.snugcactus.chatgpt.site/trial/)**
 
-The browser rescores captured SQLite runs. Run the Python app below to execute fresh transactions. [Test the limits of a fixed allowance](EXTERNAL.md) on examples adapted from Oracle and Microsoft.
+The original browser replay rescores captured SQLite runs. Run the Python app below to execute fresh transactions. [Test the limits of a fixed allowance](EXTERNAL.md) on examples adapted from Oracle and Microsoft.
 
 **Should a new invoice check ship to both customers?** One order has 96 units billed and only 95 received. North must hold the line. South allows early billing. Requiring the receipt fixes three mistakes at North and introduces three at South.
 

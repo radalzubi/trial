@@ -79,3 +79,11 @@ python test_race_browser.py
 ```
 
 The [SQLite tests](test_reservations.py) launch two independent connections behind a barrier, force a process exit after commit, inject failures between writes, check revised bills and receipts, and reject cross-customer access. SQLite takes its write lock before reading the balance. The optional browser script requires Playwright, Chromium and a sibling Imprint checkout. It exercises four viewport widths, both arrival orders, simultaneous workers, a lost reply, idempotent replay, a second receipt, reconciliation, invalid updates and transaction aborts. The performance harness opens the collapsed holdout before timing its redraw.
+
+## Independent reservation check
+
+Run `python3 -B -S -m unittest test_reference -v` from Trial. The [reference](test_reference.py) gives each received carton an owner or leaves it unclaimed. Its state is independent of the summed balances used by the two implementations. Forty generated histories with seed 9617 and one targeted regression exercise 1,128 operations. Python checks SQLite, and with Node 20+ installed the same histories run through the browser transaction logic against isolated state copies. [Browser checks](test_race_browser.py) exercise IndexedDB transactions and their abort path directly.
+
+An invoice that has reserved 32 is final for its current version. A request for 12 that could not fit may become eligible if the first invoice is amended down to 20. No receipt revision changed. Rechecking the waiting request must claim the released 12 once. Replaying it again adds zero. A request citing a future receipt revision is rejected.
+
+After reconciliation, start a new race with the opposite arrival order. In the separate holdout, **Next invoice** stays within the selected cohort and skips excluded examples. Source links next to an outcome point at the relevant logic and regression checks at pinned revisions. The computations are local. Following those links needs connectivity.

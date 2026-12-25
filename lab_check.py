@@ -125,14 +125,26 @@ def exercise(browser, width):
     page.locator("#arrived").press("ArrowRight")
     use("Hold")
     assert "1 / 42" in page.inner_text("#survive")
+    # An unsupported first answer should not discard the second evidence row.
+    use("Edit answer 1")
+    use("Hold")
+    assert "test_reference.py" in page.get_attribute("#logicTest","href")
+    use("Try again")
+    assert "95 received" in page.inner_text("#history")
+    use("Pay now")
     use("Test & export")
     use("Full pallet")
+    activate(page.locator("#nextProbe"))
+    assert page.input_value("#received")=="32"
     use("Return")
     assert "HOLD" in page.inner_text("#result")
     use("Missing")
     assert "HOLD" in page.inner_text("#result")
     use("Price changed")
     assert "REVIEW" in page.inner_text("#result")
+    assert "#L134-L135" in page.get_attribute("#decisionTest","href")
+    page.fill("#received","97")
+    assert "paused" in page.inner_text("#forecast")
     use("96 billed, 32 here")
     assert "$1,600" in page.inner_text("#correction")
     share()
@@ -168,6 +180,9 @@ def exercise(browser, width):
         assert page.evaluate("document.activeElement.dataset.key")=="southh01"
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.textContent")=="Case h01"
+    activate(page.locator("#nextCase"))
+    assert "h02" in page.inner_text("#trace")
+    page.select_option("#invoice",value="h01")
     activate(page.locator("#openWorker"))
     def fault(button, phase):
         use(button)
@@ -216,7 +231,7 @@ def exercise(browser, width):
     use("Try a different customer")
     assert "Denied" in page.inner_text("#log")
     foreign={**workflow,"tenant":"south","policy":"two_way","revision":19,"tolerance":4,
-             "examples":[workflow["examples"][0]]}
+             "examples":[next(x for x in workflow["examples"] if x["decision"]=="clear")]}
     page.set_input_files("#file",{"name":"south.json","mimeType":"application/json",
                                  "buffer":json.dumps(foreign).encode()})
     page.wait_for_function("document.querySelector('#source').textContent.includes('south r19')")

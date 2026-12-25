@@ -43,7 +43,23 @@
       set("status"+id,status==="ready"?(individual==="clear"?"Passes alone":"Hold"):status==="waiting"?"Waiting":id===winner&&lost?"Reply lost":"Reserved");
     }
   }
+  const sourceRoot="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/";
+  function proof(phase) {
+    const links={
+      reserved:lost?["Lost reply","91-L103","test_reservations.py#L69-L75"]:
+        ["Atomic reservation","57-L86","test_reservations.py#L31-L39"],
+      replayed:["Replay check","34-L47","test_reservations.py#L42-L47"],
+      received:["Delivery revision","24-L33","test_race_browser.py#L64-L68"],
+      reconciled:["Waiting invoice","35-L55","test_reservations.py#L31-L40"]
+    }[phase];
+    $("raceProof").hidden=!links;
+    if(!links) return;
+    set("raceSource",links[0]);
+    $("raceSource").href=sourceRoot+"lab/receipt.js#L"+links[1];
+    $("raceTest").href=sourceRoot+links[2];
+  }
   function show(phase,result,message) {
+    proof(phase);
     const {state,received,reserved,free}=result;
     Object.assign(root.dataset,{phase,winner:winner||"",reserved,received});
     draw(state,received,reserved);
@@ -58,6 +74,8 @@
     $("receiveMore").hidden=!winner||received>32;
     $("reconcile").hidden=received<64||reserved===64;
     $("resetRace").hidden=!winner;
+    $("reverseRace").hidden=reserved!==64;
+    if(winner) set("reverseRace","New race · "+(winner==="A"?"B":"A")+" first");
     if(winner) set("retryWinner","Replay "+winner);
   }
   function initial() {
@@ -82,7 +100,7 @@
       }
     };
   }
-  bind("race",async()=>{
+  async function race() {
     set("raceResult","Both workers are checking the same purchase order…");
     await clear();
     const order=$("arrival").value;
@@ -95,12 +113,20 @@
     const waiting=winner==="A"?"B":"A";
     show("reserved",fresh,`${winner} reserved the pallet. ${waiting} waits for delivery. $800 in excess billing avoided.`+
       (lost?" The winning worker stopped after commit. Replay it to verify the result.":""));
+  }
+  bind("race",race);
+  bind("reverseRace",async()=>{
+    $("arrival").value=winner==="A"?"B":"A";
+    await race();
   });
   bind("retryWinner",async()=>{
     const [ack]=await dispatchReservations([{run,scope:tenant,request:request(winner)}]);
     if(ack.status!=="replayed") throw Error("Unexpected second reservation.");
     lost=false;
-    show("replayed",await query("read"),winner+" already holds 32. The same invoice ID adds $0. The other ID needs its own cartons.");
+    const state=await query("read");
+    const other=state.reserved===64?"Both bills remain backed.":state.free===32?
+      "Reconcile the other bill against delivery 2.":"The other bill still needs its own cartons.";
+    show("replayed",state,winner+" already holds 32. The same invoice ID adds $0. "+other);
   });
   bind("receiveMore",async()=>{
     const result=await ReceiptBook.transact(run,tenant,{tenant,action:"receive",id:"second",qty:32,revision:1});
