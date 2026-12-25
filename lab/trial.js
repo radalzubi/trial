@@ -119,6 +119,7 @@ function display() {
 }
 function reject() {
   rule=null;Recovery.cancel();
+  el("json").textContent=el("link").value="";
   el("panel").hidden=true;
   el("source").textContent="No active workflow";
   el("error").textContent="Import blocked. Supply a valid UTF-8 workflow.v2 file (≤4 KiB) with consistent examples.";
@@ -127,6 +128,11 @@ function apply(raw,origin,settings) {
   try {rule=Workflow.parse(raw);} catch {reject();return;}
   el("source").textContent=`${origin} · ${rule.tenant} r${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
   previous=null;selected=null;Recovery.cancel();
+  el("link").value="";
+  el("reteach").removeAttribute("href");
+  el("other").textContent="Compare the other customer";
+  el("nextCase").textContent="Next invoice";
+  el("openWorker").textContent="Crash a worker ↓";
   checking=false;patched=false;
   el("diagnose").textContent="Find the first failure";
   let resume=null;

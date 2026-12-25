@@ -64,6 +64,7 @@ const Recovery = (() => {
     // Public cohort labels can be compared, but recovery always uses the file's tenant.
     if(rule===imported && fixture===x) return;
     imported=rule;fixture=x;reset();
+    ledger.hidden=false;
   }
   function finish(kind,intent) {
     const verdict=journal.receive(intent);
@@ -157,7 +158,15 @@ const Recovery = (() => {
     run("start");
   }
   function cancel() {
-    stop();imported=null;fixture=null;journal=null;branch=null;
+    // An invalid cost can postpone binding the new invoice. The prior
+    // customer's worker and its controls must disappear before that happens.
+    stop();
+    imported=fixture=journal=branch=queued=lastIntent=null;
+    ledger.hidden=true;
+    ledger.dataset.phase="idle";
+    node("invoice").replaceChildren();
+    for(const id of ["effects","eventLog","difference","intentLabel","sourceState",
+      "workerCase","recordState","command","writeCount","outcome"]) write(id,"");
   }
   return {bind,focus,cancel,replay,branch:()=>branch};
 })();

@@ -87,6 +87,16 @@ def exercise(browser, width):
         check()
     page.goto(ROOT+"/imprint/index.html")
     check()
+    # A new customer must not inherit an approved lesson or an allowance.
+    page.fill("#tolerance","20")
+    use("Pay now")
+    use("Hold")
+    use("Approve for sandbox testing")
+    page.select_option("#tenant","south")
+    assert page.input_value("#tolerance")=="0"
+    assert page.is_hidden("#exports") and page.get_attribute("#send","href") is None
+    assert page.text_content("#json")=="" and not page.locator("#history button").count()
+    page.select_option("#tenant","north")
     page.locator("#pallet").press("PageUp")
     assert page.input_value("#arrived")=="48"
     page.locator("#pallet").press("PageDown")
@@ -232,9 +242,18 @@ def exercise(browser, width):
     assert "Denied" in page.inner_text("#log")
     foreign={**workflow,"tenant":"south","policy":"two_way","revision":19,"tolerance":4,
              "examples":[next(x for x in workflow["examples"] if x["decision"]=="clear")]}
+    # Interrupted scoring cannot keep the prior tenant's controls or ledger.
+    fault("Crash after commit","lost")
+    assert page.inner_text("#intentLabel").lower()=="north"
+    page.fill("#clear","")
     page.set_input_files("#file",{"name":"south.json","mimeType":"application/json",
                                  "buffer":json.dumps(foreign).encode()})
     page.wait_for_function("document.querySelector('#source').textContent.includes('south r19')")
+    assert page.is_hidden("#ledger") and page.is_hidden("#clearWorker")
+    assert not page.text_content("#effects") and not page.text_content("#intentLabel")
+    assert page.is_disabled("#share")
+    page.fill("#clear","250")
+    assert page.inner_text("#intentLabel").lower()=="south" and "0 writes" in page.text_content("#writeCount")
     page.select_option("#invoice",value="h01")
     fault("Crash after commit","lost")
     assert "CLEAR" in page.inner_text("#recordState")

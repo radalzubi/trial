@@ -34,6 +34,10 @@ The crash viewer steps through captured events from the day-8 SQLite child-proce
 
 ## Integration checks and timing
 
+With sibling checkouts, run `node check_transfer.cjs`. The check passes all 84 guided combinations through Imprint’s lesson and export functions and Trial’s parser. It verifies 8,064 decisions across cohorts and abstention settings, then 12,096 simulated delivery attempts including altered and foreign requests before and after commit. These are deterministic branch checks on 24 public invoices.
+
+The browser check also switches customers after approval at +20 and imports a South file while an invalid cost pauses scoring on a North run. A new import clears the previous worker record immediately. Fixing the cost starts the new customer with zero writes.
+
 With full Git history, Imprint checked out beside Trial, Chromium and Python Playwright, run `python lab_check.py`. Optionally set CHROMIUM to its executable path. Assets are intercepted from the local checkouts in an offline browser context. The test covers touch at 320/390 px and keyboard activation at 1024/1440 px, reduced motion, viewport overflow, replay URLs, export/import, invalidation, correction, reversals, regression search, costs, abstention, rollback, crash and isolation. Keyboard targeting uses programmatic focus, so this check cannot prove tab order or screen reader behavior.
 
 On this shared Linux host, Chromium 156 took 3.05 ms median at 3df08c0 and 3.20 ms after these additions for 48-case redraw plus layout at 1440 px. Each series drops five warmups and uses 20 samples. These measurements vary with load and exclude navigation, network and painting.
@@ -56,7 +60,7 @@ python3 -B -S -m unittest test_lab -v
 
 The [Python reproduction](replay_worker.py) uses the ERP's designated d08 fault-injection slot. It copies the selected held-out line into that slot, retaining the imported policy, allowance, revision and customer. The parent verifies exit 86 and a committed decision, then retries with the original key, changed bill and different customer. It reopens SQLite and checks that exactly the initial decision remains. Teaching overlap and unknown fixture IDs fail closed.
 
-[Browser delivery](lab/delivery.js) uses structured field equality in an isolated run. [SQLite delivery](erp.py) uses a durable outbox and stored fingerprints. Both are tested on synthetic data. The parity test checks all 24 invoices, two tenants, two policies and 0/2/20 allowances in JavaScript, then runs 12 equivalent h01 child-process experiments. The 30-day crash capture remains available separately. This single-machine demonstration does not model distributed transaction guarantees, payment authorization or external supplier delivery.
+[Browser delivery](lab/delivery.js) uses structured field equality in an isolated run. [SQLite delivery](erp.py) uses a durable outbox and stored fingerprints. Its fingerprint covers tenant, invoice ID, invoice version, quantities and decision. The workflow revision in the CLI report describes the input rule and is separate from that invoice version. Both are tested on synthetic data. The parity test checks all 24 invoices, two tenants, two policies and 0/2/20 allowances in JavaScript, then runs 12 equivalent h01 child-process experiments. The 30-day crash capture remains available separately. This single-machine demonstration does not model distributed transaction guarantees, payment authorization or external supplier delivery.
 
 ### Keyboard replay
 

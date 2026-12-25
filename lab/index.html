@@ -128,7 +128,7 @@
 <a href="https://github.com/radalzubi/trial/blob/main/EXTERNAL.md">Worked examples</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/vendor_check.py#L35-L41">Negative control</a>
 <details><summary>Inspect a recorded SQLite crash in the original 30-day suite</summary>
-<p>Step through a recorded SQLite run of North's day 8, separate from your import. The worker dies after committing. A replay must find the same customer, invoice, revision and payload.</p>
+<p>Step through a recorded SQLite run of North's day 8, separate from your import. The worker dies after committing. A replay must find the same customer, invoice, invoice version and payload.</p>
 <button id="next">Replay crash</button> <button id="isolate">Try a different customer</button>
 <p id="log" role="status"></p>
 <p><a href="https://github.com/radalzubi/trial/blob/main/erp.py#L205-L225">Crash worker and retry</a> ·
@@ -138,7 +138,7 @@
 <details><summary>Scoring, scope and rollback</summary>
 <p>The public <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24-case holdout</a> has two frozen labels per case. Matching demonstration quantities are excluded. The file's tenant receives the actual evaluation. The other row applies only the policy and allowance to public fixtures as a hypothetical comparison. No tenant access is granted.</p>
 <p>Both gates require known quantities. The order check allows billed units up to the order plus the allowance. The receipt check also caps them at gross receipts less returns plus the allowance. All prices match. Baseline order-only has zero allowance.</p>
-<p>Each row compares baseline to candidate. A wrong clearance, needless hold or manual review incurs only its stated cost. Abstention sends disagreement or missing counts to a reviewer. Any unresolved or wrong case blocks the gate regardless of cost. Rollback restores the baseline in this simulation only. It can reintroduce errors. No writes occur.</p>
+<p>Each row compares baseline to candidate. A wrong clearance, needless hold or manual review incurs only its stated cost. Abstention sends disagreement or missing counts to a reviewer. Any unresolved or wrong case blocks the gate regardless of cost. Rollback restores the baseline in this simulation only. It can reintroduce errors. Rollback leaves the worker and reservation records unchanged.</p>
 <p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
 </details>
 </details>
