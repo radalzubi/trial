@@ -8,6 +8,8 @@ Expand **Compare a rollout** to replay a workflow.v2 from [Imprint](https://rada
 
 [Local setup, browser checks and limits](LAB.md) · [Reservation failures](test_reservations.py) · [Per-carton reference model](test_reference.py)
 
+**Find the first failure** follows the supplied rule to its first wrong bill. Test one customer’s fix, see which earlier answers it contradicts, and reopen eligible lessons in Imprint. [Paired checks](test_challenge.py) · [Browser round trip](test_adversarial_browser.py)
+
 [![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
 
 ## Original replay and local ERP

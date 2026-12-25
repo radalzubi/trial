@@ -2,10 +2,13 @@
 const el = id=>document.getElementById(id);
 const usd = n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 const symbols={fix:"+",regression:"−",error:"×",review:"?",same:"·"};
+let checking=false, patched=false;
 let rule, selected, generation=0, previous=null;
 if (/\/trial\/(index\.html)?$/.test(location.pathname)) el("teach").href="../imprint/index.html";
 
 function display() {
+  el("report").hidden=true;
+  el("diagnose").disabled=true;
   el("linkBox").hidden=true;
   for(const id of ["share","find","flip","other","nextCase","openWorker","inspectWorker","rollback"])
     el(id).disabled=true;
@@ -24,6 +27,8 @@ function display() {
     costs[k]=el(k).valueAsNumber;
   }
   el("error").textContent="";
+  el("diagnose").disabled=false;
+  if(checking) renderTest(costs);
   const chosen=el("policy").value;
   const guard=el("guard").checked;
   const scores=["north","south"].map(tenant=>({tenant,...Replay.compare(rule,fixtures,tenant,costs,chosen,guard)}));
@@ -122,6 +127,8 @@ function apply(raw,origin,settings) {
   try {rule=Workflow.parse(raw);} catch {reject();return;}
   el("source").textContent=`${origin} · ${rule.tenant} r${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
   previous=null;selected=null;Recovery.cancel();
+  checking=false;patched=false;
+  el("diagnose").textContent="Find the first failure";
   let resume=null;
   el("panel").hidden=false;
   el("policy").value="actual";el("guard").checked=false;
@@ -132,6 +139,11 @@ function apply(raw,origin,settings) {
       if(!extra || ![null,"start","same","changed","foreign"].includes(extra.branch)
         || !(extra.previous===null || (Array.isArray(extra.previous) && extra.previous.length===2
           && ["actual","order","receipt"].includes(extra.previous[0]) && typeof extra.previous[1]==="boolean"))) return reject();
+      if(extra.challenge!==undefined) {
+        const v=extra.challenge;
+        if(!Array.isArray(v)||v.length!==2||!["north","south"].includes(v[0])||typeof v[1]!=="boolean") return reject();
+        checking=true;el("scope").value=v[0];patched=v[1];
+      }
       resume=extra.branch;
       previous=extra.previous;
     }
@@ -228,7 +240,7 @@ el("rollback").onclick=()=>{
 };
 el("share").onclick=()=>{
   const state=[JSON.stringify(rule),el("policy").value,el("guard").checked,selected,
-    ...["clear","hold","review"].map(k=>el(k).valueAsNumber),{branch:Recovery.branch(),previous}];
+    ...["clear","hold","review"].map(k=>el(k).valueAsNumber),{branch:Recovery.branch(),previous,challenge:checking?[el("scope").value,patched]:undefined}];
   el("link").value=location.href.split("#")[0]+"#replay="+encodeURIComponent(JSON.stringify(state));
   el("linkBox").hidden=false;el("link").select();
 };
@@ -252,3 +264,83 @@ el("isolate").onclick=()=>{
 };
 window.addEventListener("hashchange",openLink);
 openLink();
+
+function renderTest(costs) {
+  const scope=el("scope").value;
+  const r=Challenge.run(rule,fixtures,costs,scope);
+  const {witness,baseline,untouched,count,fixed,conflicts}=r;
+  const tested=patched&&!!witness;
+  const imported=scope===rule.tenant;
+  el("diagnose").textContent="Close failure test";
+  el("report").hidden=false;
+  el("scopeNote").textContent=(imported?"Imported customer":
+    (baseline[rule.tenant].failed.length?"Hypothetical transfer":rule.tenant+" passes · hypothetical transfer"))+
+    " · "+count+" bills · "+r.excluded+" teaching matches excluded";
+  el("watch").hidden=el("recheck").hidden=!witness;
+  const lesson=tested&&imported?lessonLink(rule):null;
+  el("returnLesson").hidden=!lesson;
+  if(lesson) el("reteach").href=lesson;
+  else el("reteach").removeAttribute("href");
+  const basis=r.candidate.policy==="three_way"?"order and net receipts":"order alone";
+  el("failure").textContent=witness?"First failure · "+scope+" / "+witness.x.name+
+    (tested?" · "+witness.actual+" → "+witness.after:""):"No failures for "+scope+" on these bills";
+  let reason="Try the other customer. These synthetic cases do not establish accuracy on future invoices.";
+  if(witness) {
+    const {x,actual,expected}=witness;
+    const net=x.received-x.returned;
+    const cap=(rule.policy==="two_way"?x.ordered:Math.min(x.ordered,net))+rule.tolerance;
+    const allowed=scope==="north"?Math.min(x.ordered,net):x.ordered;
+    reason=x.ordered+" ordered · "+x.received+" arrived − "+x.returned+" returned = "+net+" kept. "+
+      x.billed+" billed. Your limit is "+cap+" → "+actual+". "+scope+" checks "+basis+
+      " at +0, allowing "+allowed+" → "+expected+". "+
+      (actual==="hold"?"The supplier waits on a valid bill.":"An unsupported bill would pass.")+
+      " Penalty "+usd(costs[actual])+".";
+    el("recheck").textContent=tested?"Undo scoped fix":"Recheck "+scope+" with "+basis+" +0";
+    el("watch").onclick=()=>{
+      chooseCase(scope+x.name);
+      el("trace").scrollIntoView({block:"center"});
+      el("flip").focus({preventScroll:true});
+    };
+  }
+  el("reason").textContent=reason;
+  el("repairRows").replaceChildren();
+  for(const tenant of [scope,untouched]) {
+    const row=document.createElement("div");
+    const metrics=s=>s.failed.length+"/"+count+" wrong · "+usd(s.cost);
+    row.textContent=tenant.toUpperCase()+"   "+metrics(baseline[tenant]);
+    if(tested && tenant===scope) {
+      row.textContent+="   →   "+metrics(fixed);
+      row.className="tested";
+    } else if(tested) row.textContent+=" · unchanged";
+    el("repairRows").append(row);
+  }
+  el("delta").textContent=!tested?"Test the supplied file independently of the comparison settings below.":
+    r.fixes.length+" fixed · "+r.regressions.length+" new errors · "+
+    (fixed.failed.length?"Still blocked. ":"All eligible bills match for "+scope+". ")+
+    (conflicts.length?"Conflicts with teaching answer "+conflicts.map(i=>"#"+i).join(", ")+
+      ". Revisit those answers in Imprint before changing the rule.":imported?"All teaching answers retained.":"Simulation only. Your workflow remains scoped to "+rule.tenant+".");
+}
+el("diagnose").onclick=()=>{
+  checking=!checking;patched=false;
+  if(checking) el("scope").value=Challenge.firstScope(rule,fixtures,{clear:0,hold:0});
+  else el("diagnose").textContent="Find the first failure";
+  display();
+};
+el("scope").onchange=()=>{patched=false;display();};
+el("recheck").onclick=()=>{patched=!patched;display();};
+
+
+// An external file can describe arbitrary orders. Only round-trip an unambiguous
+// 96-carton lesson that Imprint can reopen without changing any teaching row.
+function lessonLink(w) {
+  const rows=w.examples;
+  if(rows.length<2 || rows.some(x=>x.ordered!==96 || x.received===null ||
+    x.received>96 || x.returned===null || x.billed>117)) return null;
+  const other={...w,policy:w.policy==="two_way"?"three_way":"two_way"};
+  if(rows.every(x=>Workflow.decide(other,x)===x.decision)) return null;
+  const {ordered,billed,received,returned}=rows.at(-1);
+  const draft={ordered,billed,received,returned};
+  const state={tenant:w.tenant,t:w.tolerance,revision:w.revision,rows,draft,editing:-1,
+    paused:false,probe:{x:draft,price:25},recheck:true};
+  return el("teach").href+"#lesson="+encodeURIComponent(JSON.stringify(state));
+}
