@@ -63,3 +63,19 @@ The [Python reproduction](replay_worker.py) uses the ERP's designated d08 fault-
 Each cohort has a single Tab stop. Left and right move through invoices, Home and End jump to the boundaries, and up and down move between matched invoices in each cohort. Enter selects the focused invoice. Focus alone preserves the current worker experiment. Changing to another invoice clears the ledger. The browser check now includes real Tab, arrow and Enter navigation across the two rows. Programmatic focus remains in use for targeting other controls.
 
 The expanded lab adds live candidate elimination, draggable shipments, cohort navigation, and the worker flow to the original benchmark. A follow-up Chromium 156 run measured 15.70 → 12.85 ms median for Imprint and 6.90 → 7.15 ms for Trial using the same 58f07ef and 3df08c0 baselines and 20-sample protocol. Shared-host timing variation prevents a reliable performance claim. Automated axe-core 4.14.1 WCAG A/AA checks found no violations at 390 and 1440 px on both starting pages, the completed lesson and the blocked retry. These checks do not certify accessibility or cover every state.
+
+## Two IDs, one delivery
+
+Run the opening experiment with A first, B first or simultaneous arrivals. Each $800 bill passes on its own under the strict quantity rule. A separate reservation check caps their combined quantity at 32. At $25 per carton, committing both against one receipt would leave $800 uncovered. The waiting bill is still eligible after another 32 arrive. This cumulative check is independent of both workflow.v2 and the 24 held-out invoices.
+
+Each [browser worker](lab/receipt.js) opens its own IndexedDB connection. In simultaneous mode both signal readiness before dispatch. The winning write transaction is intentionally unspecified. The transaction reads the purchase order and both claims, checks the remaining capacity and writes the updated state in one operation. The key scopes the synthetic order to a run and customer. Receipt IDs are immutable. A changed bill under the same ID requires the next invoice version. An amendment that cannot fit preserves the old reservation. A stale receipt version cannot promote a waiting bill.
+
+Crash after commit closes the winning worker without sending its result. The page reopens IndexedDB. Replay uses the same invoice ID and version, so it adds zero units. Delivery 2 advances the receipt revision. Reconcile retries the waiting ID against revision 2. The final count is 64 reserved of 64 received. Reset deletes the active run. Browser storage can retain prior synthetic runs after closing the page. There are no external account checks or payments. Browsers that disable local workers or IndexedDB can use the SQLite reproduction.
+
+```sh
+python3 -B -S reservations.py
+python3 -B -S -m unittest test_reservations -v
+python test_race_browser.py
+```
+
+The [SQLite tests](test_reservations.py) launch two independent connections behind a barrier, force a process exit after commit, inject failures between writes, check revised bills and receipts, and reject cross-customer access. SQLite takes its write lock before reading the balance. The optional browser script requires Playwright, Chromium and a sibling Imprint checkout. It exercises four viewport widths, both arrival orders, simultaneous workers, a lost reply, idempotent replay, a second receipt, reconciliation, invalid updates and transaction aborts. The performance harness opens the collapsed holdout before timing its redraw.

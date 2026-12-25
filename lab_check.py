@@ -42,6 +42,8 @@ def benchmark(browser, old):
     install(page, old)
     for name in BASE:
         page.goto(ROOT+"/"+name+"/index.html")
+        if page.locator("#holdout").count():
+            page.locator("#holdout > summary").click()
         timings = page.evaluate("""name => {
           const samples = [];
           for(let i=0;i<25;i++){

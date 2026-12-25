@@ -1,14 +1,41 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trial · Release control</title>
-<link rel="stylesheet" href="trial.css">
-<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="trial.js"></script>
+<link rel="stylesheet" href="trial.css"><link rel="stylesheet" href="race.css">
+<script defer src="workflow.js"></script><script defer src="receipt.js"></script><script defer src="race.js"></script>
+<script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="trial.js"></script>
 </head><body>
 <header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
-<div class="eyebrow">Release control &nbsp; / &nbsp; Synthetic holdout</div>
-<h1>Who loses if you ship?</h1>
-<p class="intro">Replay the same bills under two customer policies. North needs receipts. South accepts early billing. No real payments.</p>
+<div class="eyebrow">Trial &nbsp; / &nbsp; Synthetic receiving dock</div>
+<h1>Would you pay twice?</h1>
+<p class="intro">Only 32 of 96 cartons arrived at $25 each. Two workers see different invoices for the same 32. Approving both would pay <strong>$800 for goods still on the road.</strong> No real payments.</p>
+<section id="reserveLedger" aria-label="Competing invoice reservations">
+<div class="docket"><span>North · PO 96</span><span id="receiptTotal"></span><span id="receiptMoney"></span></div>
+<div class="raceScene">
+<div class="ticket" id="laneA"><em>Worker A</em><span>INV-A · 32</span><strong>$800</strong><b id="statusA"></b></div>
+<div class="raceTrack"></div>
+<div class="stock"><svg id="crateStack" viewBox="0 0 240 200" role="img" aria-label="32 cartons"></svg><b>One shared pallet</b><span id="receiptUsage"></span></div>
+<div class="raceTrack reverse"></div>
+<div class="ticket" id="laneB"><em>Worker B</em><span>INV-B · 32</span><strong>$800</strong><b id="statusB"></b></div>
+</div>
+<div class="raceFooter">
+<div id="raceSettings"><label>Arrival <select id="arrival"><option value="A">A first</option><option value="B">B first</option><option value="simultaneous">Simultaneous</option></select></label>
+<label><input type="checkbox" id="crashRace"> Crash after commit</label></div>
+<div class="raceButtons"><button id="race">Run both invoices →</button>
+<button id="retryWinner" hidden>Replay winner</button><button id="receiveMore" hidden>Receive 32 more</button>
+<button id="reconcile" hidden>Reconcile</button><button id="resetRace" hidden>Reset race</button></div></div>
+<p id="raceResult" role="status"></p>
+<details id="raceInfo"><summary>Inspect the shared ledger and tests</summary>
+<p>Each invoice alone fits the order and net receipts. Different IDs defeat a duplicate-ID check. Each worker reads and reserves the remaining balance within a single IndexedDB transaction. With simultaneous arrivals the transaction order decides the winner. Reopening after a lost reply reads the committed state. Replaying the same ID cannot reserve twice.</p>
+<p>Each run uses its own synthetic purchase order. A reset deletes that run. This experiment is separate from workflow.v2 and the frozen holdout. It simulates reservations, never payments.</p>
+<pre id="raceEvidence"></pre>
+<a href="https://github.com/radalzubi/trial/blob/main/lab/receipt.js">Browser transactions</a> · <a href="https://github.com/radalzubi/trial/blob/main/reservations.py">SQLite implementation</a> · <a href="https://github.com/radalzubi/trial/blob/main/test_reservations.py">Race and recovery tests</a>
+</details>
+</section>
+<details id="holdout"><summary>Compare a rollout on 24 held-out bills · Import Imprint</summary>
+<h2>Who waits if you tighten the rule?</h2>
+<p>The sample corrects eight North errors and delays eight valid South bills. Change the rule to see who benefits. North needs receipts. South accepts early billing.</p>
 <div class="bar"><span id="source"></span>
 <label class="upload">Import workflow.v2<input type="file" id="file" accept=".json,application/json"></label>
 <button id="sample">Load sample</button></div>
@@ -98,5 +125,6 @@
 <p>Both gates require known quantities. The order check allows billed units up to the order plus the allowance. The receipt check also caps them at gross receipts less returns plus the allowance. All prices match. Baseline order-only has zero allowance.</p>
 <p>Each row compares baseline to candidate. A wrong clearance, needless hold or manual review incurs only its stated cost. Abstention sends disagreement or missing counts to a reviewer. Any unresolved or wrong case blocks the gate regardless of cost. Rollback restores the baseline in this simulation only. It can reintroduce errors. No writes occur.</p>
 <p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
+</details>
 </details>
 </main></body></html>

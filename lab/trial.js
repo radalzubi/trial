@@ -145,7 +145,9 @@ function apply(raw,origin,settings) {
 }
 function openLink() {
   generation++;
-  if (!location.hash) return apply(JSON.stringify(sample),"Sample");
+  if (!location.hash || location.hash==="#reserveLedger") return apply(JSON.stringify(sample),"Sample");
+  el("holdout").open=true;
+  el("holdout").scrollIntoView({block:"start"});
   if(location.hash.startsWith("#replay=")&&location.hash.length<=13000) {
     try {
       const [workflow,...settings]=JSON.parse(decodeURIComponent(location.hash.slice(8)));

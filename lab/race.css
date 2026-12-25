@@ -1,0 +1,43 @@
+#reserveLedger{border-top:1px solid #41516c;border-bottom:1px solid #41516c;padding:1rem 0;margin:.9rem 0 1.3rem}
+#reserveLedger .docket,.raceFooter,#raceSettings:not([hidden]),.raceButtons{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.docket{font:600 .9rem/1.5 ui-monospace,monospace;color:#d5dbee}
+.raceScene{display:grid;grid-template-columns:1fr 9% 1.4fr 9% 1fr;align-items:center;padding:1.2rem 5%;margin:.7rem 0 1rem;background:radial-gradient(#40506a 1px,transparent 1px) 0 0 /16px 16px,linear-gradient(90deg,#15283a,#192338 50%,#251f3b);border-radius:12px}
+.stock{text-align:center;color:#e6e8ee}
+.stock svg{display:block;margin:auto;width:100%;max-height:202px}
+.stock span,.stock b{display:block;font:600 .9rem/1.55 ui-monospace,monospace}
+.ticket{display:grid;gap:.4em;padding:1rem;color:#102035;background:#a2f7e0;border-radius:5px;position:relative}
+#laneB{background:#d1c0ff}
+.ticket em{font-weight:800;text-transform:uppercase;font-style:normal;font-size:.84rem;letter-spacing:.11em}
+.ticket strong{font:700 clamp(1.35rem,3.2vw,2.65rem)/1 ui-monospace,monospace}
+.ticket b{border-top:1px dashed;padding-top:.5rem}
+.ticket[data-state=waiting]{background:#ffe2ad!important}.ticket[data-state=reserved]{box-shadow:0 0 0 3px #131926,0 0 0 5px #fff}
+.raceTrack{border-top:3px dashed #abc2e1;position:relative}
+.raceTrack:before{content:"";position:absolute;top:-7px;right:.5em;background:#fff;width:11px;height:11px;transform:rotate(45deg)}
+.raceTrack.reverse{transform:scaleX(-1)}
+#raceSettings label{font-size:.95rem}
+.raceButtons{justify-content:flex-start}
+.raceButtons button:first-child,#retryWinner,#receiveMore,#reconcile{background:#b8aaff;color:#171333;font-weight:700}
+#raceResult{font-size:1.06rem;margin:.85rem 0 0}
+#raceInfo{border:none;padding-bottom:0;color:#c8d3ea}
+#holdout{border:1px solid #566882;border-radius:.5rem;padding:1rem}
+#holdout>summary{font-size:1.1rem;font-weight:650}
+#holdout[open]>summary{margin-bottom:1rem}
+#holdout[open] .bar{margin-top:1rem}
+#holdout h2{letter-spacing:-.035em}
+@media(prefers-reduced-motion:no-preference){#reserveLedger[aria-busy=true] .raceTrack:before{animation:travel .38s infinite alternate}
+@keyframes travel{from{right:90%}to{right:0}}}
+@media(max-width:700px){
+.raceScene{padding:1.4rem .6rem;grid-template-columns:minmax(0,1fr) 4% 1.3fr 4% minmax(0,1fr)}
+.raceTrack:before{display:none}
+.ticket{padding:.65rem .4rem;gap:.35rem;font-size:.82rem}
+.ticket em{font-size:.72rem;letter-spacing:0}
+.ticket strong{font-size:1.26rem}
+.stock span,.stock b{font-size:.72rem}
+.docket,#reserveLedger .docket{font-size:.8rem}
+#raceSettings:not([hidden]){gap:.45em}
+#raceSettings label{font-size:.89rem}
+#race{width:100%}
+#holdout{padding:.58rem}
+}
+@media(max-width:385px){.ticket{font-size:.71rem}.ticket em{font-size:.64rem}.ticket strong{font-size:1rem}.stock span,.stock b{font-size:.66rem}}
+@media(max-width:700px){.raceButtons{width:100%}.raceButtons #race{width:100%}.stock span{font-size:.66rem}.eyebrow{letter-spacing:.07em}}
