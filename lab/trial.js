@@ -278,6 +278,7 @@ function renderTest(costs) {
   const tested=patched&&!!witness;
   const imported=scope===rule.tenant;
   el("diagnose").textContent="Close failure test";
+  el("specificity").textContent="Supplied lesson · "+Specificity.explain(rule);
   el("report").hidden=false;
   el("scopeNote").textContent=(imported?"Imported customer":
     (baseline[rule.tenant].failed.length?"Hypothetical transfer":rule.tenant+" passes · hypothetical transfer"))+

@@ -24,6 +24,8 @@ if __name__=="__main__":
                 Path("dist").mkdir(exist_ok=True)
                 page.locator("#"+name).screenshot(path=f"dist/{name}-{width}.png")
             for _ in range(2): press("#actions button:first-child")
+            check_text=page.inner_text("#why")
+            assert "41 of 42" in check_text and "97 billed → hold" in check_text
             press("#hunt")
             assert "96 arrived − 1 returned" in page.inner_text("#witness")
             assert "#2 → hold" in page.inner_text("#proposal")
@@ -67,6 +69,7 @@ if __name__=="__main__":
             page.wait_for_function("document.querySelector('#source').textContent.includes('north r1')")
             press("#diagnose")
             assert "north / h01" in page.inner_text("#failure")
+            assert check_text in page.inner_text("#specificity")
             assert "107 → clear" in page.inner_text("#reason")
             assert "97 → hold" in page.inner_text("#reason")
             press("#recheck")
@@ -99,6 +102,45 @@ if __name__=="__main__":
             assert "north passes" in page.inner_text("#scopeNote")
             assert json.loads(page.text_content("#json"))==revised
             assert page.is_hidden("#returnLesson")
+            # An arbitrary valid v2 lesson can be underdetermined or outside
+            # the 96-carton editor. Keep the supplied tenant and rule.
+            missing=dict(ordered=1_000_000,billed=1,received=None,returned=5,decision="hold")
+            arbitrary=dict(original,examples=[missing],revision=1_000_000,tolerance=20)
+            def upload(w):
+                page.set_input_files("#file",dict(name="external.json",mimeType="application/json",
+                                                  buffer=json.dumps(w).encode()))
+            upload(arbitrary)
+            page.wait_for_function("document.querySelector('#source').textContent.includes('north r1000000')")
+            press("#diagnose")
+            assert "42 of 42" in page.inner_text("#specificity")
+            assert "116 billed → clear" in page.inner_text("#specificity")
+            press("#recheck")
+            assert page.is_hidden("#returnLesson")
+            assert json.loads(page.text_content("#json"))==arbitrary
+            upload(dict(arbitrary,examples=[missing,dict(missing,decision="clear")]))
+            page.wait_for_selector("#panel",state="hidden")
+            assert "Import blocked" in page.inner_text("#error")
+            check()
+            # Narrow an ambiguous +4 order rule with exactly two additional
+            # answers. A proposal cannot add evidence until explicitly answered.
+            page.goto(ROOT+"/imprint/index.html")
+            page.fill("#tolerance","4")
+            for _ in range(2): press("#actions button:first-child")
+            assert "37 of 42" in page.inner_text("#why")
+            for n,bill,answer in [(2,100,1),(3,101,2)]:
+                press("#actions button:last-child")
+                assert page.input_value("#arrived")=="96"
+                assert page.input_value("#bill")==str(bill)
+                assert page.locator("#history > div").count()==n
+                press("#actions button:nth-child("+str(answer)+")")
+            assert "1 / 42" in page.inner_text("#survive")
+            taught=json.loads(page.text_content("#json"))
+            assert len(taught["examples"])==4
+            press("#approve")
+            with page.expect_navigation(): press("#send")
+            press("#diagnose")
+            assert "identify this rule alone" in page.inner_text("#specificity")
+            assert json.loads(page.text_content("#json"))==taught
             print("Adversarial replay OK",width,flush=True)
             page.close()
         b.close()

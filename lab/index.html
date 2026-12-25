@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trial · Release control</title>
 <link rel="stylesheet" href="trial.css"><link rel="stylesheet" href="race.css">
-<script defer src="workflow.js"></script><script defer src="receipt.js"></script><script defer src="race.js"></script>
+<script defer src="workflow.js"></script><script defer src="specificity.js"></script><script defer src="receipt.js"></script><script defer src="race.js"></script>
 <script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="challenge.js"></script><script defer src="trial.js"></script>
 </head><body>
 <header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
@@ -48,13 +48,13 @@
 <div class="toolbar"><label>Check <select id="scope"><option value="north">North</option><option value="south">South</option></select></label>
 <span id="scopeNote"></span></div>
 <div role="status"><h3 id="failure"></h3><p id="reason"></p>
-<div id="repairRows"></div><p id="delta"></p></div>
+<div id="repairRows"></div><p id="delta"></p><p id="specificity"></p></div>
 <button id="recheck">Test a scoped fix</button>
 <button id="watch">Inspect original bill ↓</button>
 <p id="returnLesson" hidden><a id="reteach">Revise these answers in Imprint →</a></p>
 <details><summary>What does the test protect?</summary>
 <p>We check your supplied rule first on its customer, then simulate transfer if it passes. Cases follow file order. North requires the order and net receipt. South allows early billing up to the order. Both use zero allowance. This fixed benchmark supplies the proposed change before scoring. Only the selected row changes. The same training matches are excluded on both sides. Costs use the controls below. Policy previews, abstention and rollback in the comparison below are separate. Nothing edits the file, grants access or changes the worker.</p>
-<a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/lab/challenge.js">Paired comparison</a> · <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/test_challenge.py">Independent checks</a></details>
+<a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/lab/challenge.js">Paired comparison</a> · <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/test_challenge.py">Independent checks</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/lab/specificity.js#L37-L73">Shortest check</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/test_specificity.py#L58-L111">Minimality tests</a></details>
 </div></section>
 <div class="controls"><label>Against order-only <select id="policy">
 <option value="actual">As supplied</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>
