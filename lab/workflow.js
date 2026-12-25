@@ -1,6 +1,6 @@
 // Browser equivalent of contract.py for workflow.v2. Shared verbatim with Trial.
 "use strict";
-const Workflow = (() => {
+function workflowContract() {
   const fields = ["ordered", "billed", "received", "returned"];
   const envelope = {
     schema:"workflow.v2", preconditions:["quantity.v1","single_line","same_unit","matched_price"],
@@ -53,5 +53,6 @@ const Workflow = (() => {
     return parse(JSON.stringify({...envelope, revision:1, tenant, policy, tolerance, examples}));
   }
   return {parse,create,decide,key,valid};
-})();
+}
+const Workflow = workflowContract();
 if (typeof module !== "undefined") module.exports = Workflow;
