@@ -6,6 +6,8 @@ const receiver=require("./lab/workflow");
 const delivery=require("./lab/delivery");
 const replay=require("./lab/replay");
 const fixtures=require("./holdout.json");
+const identify=require("../imprint/lab/specificity").identify;
+const transferred=require("./lab/specificity").identify;
 const costs={clear:37,hold:19,review:2};
 let policies=0,decisions=0,attempts=0;
 
@@ -19,6 +21,9 @@ for(const tenant of ["north","south"]) for(const policy of ["two_way","three_way
     const rule=receiver.parse(decodeURIComponent(encodeURIComponent(JSON.stringify(original))));
     assert.deepEqual(rule,original);
     assert.deepEqual(receiver.parse(JSON.stringify(original,null,2)),original);
+    assert.deepEqual(transferred(rule),identify(original));
+    const revised=require("../imprint/lab/sweep").repair(original,tenant).next;
+    assert.deepEqual(transferred(receiver.parse(JSON.stringify(revised))),identify(revised));
     policies++;
 
     for(const cohort of ["north","south"]) for(const guard of [true,false]){
