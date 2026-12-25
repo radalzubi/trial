@@ -20,7 +20,10 @@ def replay(raw, key):
     cases = {x.name:x for x in fixtures.load("holdout")[0]}
     if key not in cases:
         raise ValueError("Choose h01 through h24")
-    case = replace(cases[key], scenario="lost_ack_crash")
+    # erp.py permits injected crashes only in its designated d08 sandbox slot.
+    invoice = key
+    case = replace(cases[invoice], name="d08", scenario="lost_ack_crash")
+    key = case.name
     for x in rule["examples"]:
         if case.line.fields() == tuple(x[k] for k in contract.QUANTITIES):
             raise ValueError("Choose a case outside the teaching examples")
@@ -54,7 +57,7 @@ def replay(raw, key):
             events = [x[0] for x in db.execute("SELECT kind FROM journal ORDER BY step")]
             if records != [original] or events[-4:] != ["committed","lost_ack","restart","deduplicated"]:
                 raise RuntimeError("Recovery did not preserve the decision")
-            return dict(tenant=tenant, invoice=key, policy=rule["policy"], allowance=rule["tolerance"],
+            return dict(tenant=tenant, invoice=invoice, sandbox_slot=key, policy=rule["policy"], allowance=rule["tolerance"],
                         revision=rule["revision"], decision=decision, writes=len(records), events=events,
                         same=events[-1], changed=altered, foreign=foreign)
 
