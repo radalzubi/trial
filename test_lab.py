@@ -42,3 +42,34 @@ console.log(JSON.stringify(results));
         self.assertEqual(84, len(got) - len(corpus))
         for w in got[len(corpus):]:
             self.assertEqual(w, contract.validate(w))
+
+    def test_holdout(self):
+        program = """
+const assert = require("node:assert/strict");
+const W = require("./lab/workflow.js");
+const {compare} = require("./lab/replay.js");
+const data = require("./holdout.json"), rule = require("./workflow.sample.json");
+const fs = require("fs");
+assert.deepEqual(fixtures, data);
+assert.deepEqual(sample, rule);
+const costs = {clear:250,hold:14,review:8};
+const score = (tenant,policy="actual",guard=false)=>compare(rule,data,tenant,costs,policy,guard);
+const n=score("north"),s=score("south");
+assert.deepEqual([n.before,n.correct,n.fixes,n.baseCost,n.cost,n.pass],[16,24,8,2000,0,true]);
+assert.deepEqual([s.before,s.correct,s.regressions,s.cost,s.pass],[24,16,8,112,false]);
+assert.equal(score("north","order").cost,2000);
+assert.equal(score("south","order").pass,true);
+assert.equal(score("north","actual",true).reviews,8);
+assert.equal(score("north","actual",true).cost,64);
+assert.equal(score("north","actual",true).pass,false);
+assert.equal(compare(rule,data,"south",{...costs,hold:0}).pass,false);
+assert.throws(()=>compare(rule,data,"south",{...costs,hold:-1}));
+assert.throws(()=>compare(rule,data,"other",costs));
+const x = data[0];
+const copy = W.create("north","three_way",0,[{ordered:x.ordered,received:x.received,
+  billed:x.billed,returned:x.returned,decision:"hold"}]);
+assert.equal(compare(copy,data,"north",costs).excluded,1);
+assert.equal(compare(copy,[x],"north",costs).pass,false);
+assert.equal(compare(rule,[{...x,received:null}],"north",costs,"actual",true).reviews,1);
+"""
+        subprocess.check_call(["node", "-e", Path("lab/data.js").read_text() + program])

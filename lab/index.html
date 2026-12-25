@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trial · Release control</title>
+<link rel="stylesheet" href="trial.css">
+<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="trial.js"></script>
+</head><body>
+<header><strong>◫ Trial</strong><nav><a href="../imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
+<main>
+<div class="eyebrow">Release control &nbsp; / &nbsp; Synthetic holdout</div>
+<h1>Who loses if you ship?</h1>
+<p class="intro">Replay the same bills under two customer policies. North needs receipts. South accepts early billing. No real payments.</p>
+<div class="bar"><span id="source"></span>
+<label class="upload">Import workflow.v2<input type="file" id="file" accept=".json,application/json"></label>
+<button id="sample">Load sample</button></div>
+<p id="error" role="alert"></p>
+<section id="panel" hidden>
+<div class="controls"><label>Against order-only <select id="policy">
+<option value="actual">As supplied</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>
+</select></label>
+<label><input type="checkbox" id="guard"> Abstain on disagreements</label>
+<button id="rollback">Roll back to order-only</button></div>
+<p id="summary" role="status"></p>
+<div id="cohorts"></div>
+<div class="key"><span class="fix">+ Fixed</span><span class="regression">− Regression</span><span class="error">× Still wrong</span><span class="review">? Manual</span><span>· Still correct</span></div>
+<article id="trace" aria-live="polite"></article>
+<fieldset><legend>Assumed cost per case · USD</legend>
+<label>Wrong clearance <input type="number" id="clear" min="0" max="100000" value="250" required></label>
+<label>Needless hold <input type="number" id="hold" min="0" max="100000" value="14" required></label>
+<label>Manual review <input type="number" id="review" min="0" max="100000" value="8" required></label></fieldset>
+<details><summary>Inspect the imported rule</summary><pre id="json"></pre></details>
+</section>
+<details><summary>Scoring, scope and rollback</summary>
+<p>The public <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24-case holdout</a> has two frozen labels per case. Matching demonstration quantities are excluded. The file's tenant receives the actual evaluation. The other row applies only the policy and allowance to public fixtures as a hypothetical comparison. No tenant access is granted.</p>
+<p>Both gates require known quantities. The order check allows billed units up to the order plus the allowance. The receipt check also caps them at gross receipts less returns plus the allowance. All prices match. Baseline order-only has zero allowance.</p>
+<p>Each row compares baseline to candidate. A wrong clearance, needless hold or manual review incurs only its stated cost. Abstention sends disagreement or missing counts to a reviewer. Any unresolved or wrong case blocks the gate regardless of cost. Rollback restores the baseline in this simulation only. It can reintroduce errors. No writes occur.</p>
+<p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
+</details>
+</main></body></html>
