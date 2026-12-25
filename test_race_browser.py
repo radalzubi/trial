@@ -10,6 +10,7 @@ if __name__=="__main__":
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             install(page)
             page.goto(ROOT+"/trial/index.html")
+            page.locator("#experiment > summary").press("Enter")
             assert page.is_hidden("#cohorts")
             def check():
                 assert not errors,errors

@@ -42,6 +42,8 @@ def benchmark(browser, old):
     install(page, old)
     for name in BASE:
         page.goto(ROOT+"/"+name+"/index.html")
+        if page.locator("#experiment").count():
+            page.click("#experiment > summary")
         if page.locator("#holdout").count():
             page.locator("#holdout > summary").click()
         timings = page.evaluate("""name => {
@@ -86,6 +88,7 @@ def exercise(browser, width):
         page.reload()
         check()
     page.goto(ROOT+"/imprint/index.html")
+    page.locator("#experiment > summary").press("Enter")
     check()
     # A new customer must not inherit an approved lesson or an allowance.
     assert page.is_hidden("#possibilities")

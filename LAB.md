@@ -1,5 +1,7 @@
 # Release control
 
+Append `#reserveLedger` for the shared receipt or `#holdout` for the separate comparison. The worked ledger is readable with scripts off.
+
 Open `lab/index.html` directly in a modern browser. All computations use local files, with no external scripts. For two-way navigation, copy the contents of this repository's `lab/` to a folder named `trial/` beside a folder named `imprint/` containing Imprint's lab. See [the setup example](https://github.com/radalzubi/imprint/blob/main/LAB.md).
 
 Import a synthetic workflow.v2 file or follow a link from Imprint. A direct transfer puts the workflow in a URL fragment, visible in browser history. Do not use real records. An invalid import blocks the panel. Reloading restores the URL state or sample, discarding manual changes.

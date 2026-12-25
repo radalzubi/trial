@@ -4,9 +4,9 @@
 
 The buyer received 32 cartons at $25 each. Two different invoices each ask for $800 against that same delivery.
 
-Select **Run both invoices with a crash**. One worker reserves the cartons and stops before it can confirm. Retry that invoice. The saved claim still covers $800 and the retry adds $0. Receive another 32 cartons to see when the second bill can pass.
+Open [the reservation experiment](https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger) and run both invoices with a crash. One worker reserves the cartons and stops before it can confirm. Retry that invoice. The saved claim still covers $800 and the retry adds $0. Receive another 32 cartons to see when the second bill can pass.
 
-**Test an Imprint rule on 24 other invoices** opens a separate comparison. North requires delivery. South allows early billing. Import a rule from [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) or try the sample to see which bills would be held unnecessarily. These are fictional invoices. No payments are sent.
+[The rollout comparison](https://radalzubi.github.io/radalzubi/trial/index.html#holdout) tests 24 other invoices separately. North requires delivery. South allows early billing. Import a rule from [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) or try the sample to see which bills would be held unnecessarily. These are fictional invoices. No payments are sent.
 
 [Run locally and review limits](LAB.md) · [Browser transactions](lab/receipt.js) · [SQLite ledger](reservations.py) · [Failure tests](test_reservations.py) · [Carton ownership checks](test_reference.py) · [Comparison tests](test_challenge.py) · [Browser round trip](test_adversarial_browser.py)
 

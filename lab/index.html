@@ -1,15 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="paper.css">
 <title>Trial · Two invoices, one delivery</title>
 <link rel="stylesheet" href="trial.css"><link rel="stylesheet" href="race.css">
 <script defer src="workflow.js"></script><script defer src="specificity.js"></script><script defer src="receipt.js"></script><script defer src="race.js"></script>
 <script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="challenge.js"></script><script defer src="trial.js"></script>
+<link rel="stylesheet" href="study.css">
 </head><body>
-<header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original demo</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
+<header class="byline"><a href="https://radalzubi.github.io/radalzubi/">Rad AlZubi</a><span>Engineering / 04</span></header>
 <main>
-<div class="eyebrow">Accounts payable simulation</div>
-<h1>Two bills claim the same 32 cartons.</h1>
-<p class="intro">You ordered 96 cartons at $25 each. Only 32 arrived. Two different invoices each ask for $800. Approving both would <strong>overpay the supplier by $800.</strong></p>
+<h1>Trial</h1>
+<p class="lead">Two invoices claim the same 32 cartons.</p>
+<p>A buyer ordered 96 cartons at $25 each. Only 32 arrived. Invoices A and B have different IDs, so a duplicate check would let both through. Paying both would cost the buyer an extra $800.</p>
+<p>Trial checks the available cartons and saves the reservation in one transaction. If a worker crashes after saving but before replying, another worker can look up the same request and return its saved result.</p>
+<div class="finding">
+<figure class="proof">
+<figcaption>Sample ledger · invoice A reserves first · no money moves</figcaption>
+<table>
+<thead><tr><th scope="col">Event</th><th scope="col">Free cartons</th><th scope="col">Reserved</th></tr></thead>
+<tbody>
+<tr><th scope="row">Delivery arrives</th><td>32</td><td>$0</td></tr>
+<tr><th scope="row">A saves, then crashes</th><td>0</td><td>$800</td></tr>
+<tr><th scope="row">B must wait</th><td>0</td><td>$800</td></tr>
+<tr><th scope="row">A retries</th><td>0</td><td><b>$800</b></td></tr>
+</tbody></table>
+</figure><div>
+<p><strong>The retry adds $0.</strong> A still holds all 32 cartons. B can claim its own $800 only after another 32 arrive and the waiting invoice is checked again.</p>
+</div></div>
+<nav aria-label="Worked example"><a href="https://github.com/radalzubi/trial/blob/88aa7b41a97b220823b41a28b35d48d992ba85d8/lab/receipt.js#L34-L103">Reservation and retry</a><a href="https://github.com/radalzubi/trial/blob/88aa7b41a97b220823b41a28b35d48d992ba85d8/test_reservations.py#L69-L75">Crash recovery test</a></nav>
+<details id="experiment" hidden><summary>Run the two invoices and retry after a crash</summary>
 <section id="reserveLedger" aria-label="Competing invoice reservations">
 <div class="docket"><span>North · 96 ordered</span><span id="receiptTotal"></span><span id="receiptMoney"></span></div>
 <div class="raceScene">
@@ -34,8 +53,10 @@
 <a href="https://github.com/radalzubi/trial/blob/main/lab/receipt.js">Browser transactions</a> · <a href="https://github.com/radalzubi/trial/blob/main/reservations.py">SQLite implementation</a> · <a href="https://github.com/radalzubi/trial/blob/main/test_reservations.py">Race and recovery tests</a>
 </details>
 </section>
-<details id="holdout"><summary>Test an Imprint rule on 24 other invoices</summary>
-<h2>Which bills would you delay?</h2>
+</details>
+<p class="aside">A separate rollout comparison checks one invoice at a time against two customers’ payment terms. It uses a sample rule or a rule from Imprint.</p>
+<details id="holdout" hidden><summary>Compare a rule across two customers and 24 invoices</summary>
+<h2>Which bills would a new rule delay?</h2>
 <p>North pays only for cartons it keeps. South allows early billing up to the order. This comparison tests one sample bill at a time, separately from the shared pallet above.</p>
 <div class="bar"><span id="source"></span>
 <label class="upload">Import rule<input type="file" id="file" accept=".json,application/json"></label>
@@ -142,5 +163,5 @@
 <p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
 </details>
 </details>
-<p><a href="https://radalzubi.github.io/radalzubi/tallam/index.html">Next project · Tallam</a></p>
+<nav aria-label="Project resources"><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original demo</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">All source files</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">More tests</a><a href="https://radalzubi.github.io/radalzubi/tallam/index.html">Next project · Tallam</a></nav>
 </main></body></html>

@@ -1,0 +1,21 @@
+/* Common print and screen typography. Local so each study also works offline. */
+:root{--paper:#faf9f6;--ink:#192c38;--teal:#00685f;--rule:#cbd4d4;--muted:#485e69;--wash:#e8f1ed;--rust:#92441c;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.13;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(32px,4vw,46px);margin:.35em 0}
+h2{font-size:clamp(25px,3vw,32px)}
+h3{font-size:23px}
+main,header.byline{width:min(1040px,90%);margin-inline:auto}
+header.byline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding:19px 0;color:var(--muted);background:transparent}
+header.byline>a:first-child{font:600 21px var(--serif);text-decoration:none;color:var(--ink)}
+header.byline>span,.eyeline{font:600 12px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+button,input,select,textarea{font:inherit;accent-color:var(--teal)}
+button,summary,select{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #b4561f;outline-offset:3px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+@media(max-width:640px){body{font-size:16px}header.byline{padding:14px 0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -165,11 +165,17 @@ function apply(raw,origin,settings) {
   display();
   if(resume) Recovery.replay(resume);
 }
+el("experiment").hidden=el("holdout").hidden=false;
 function openLink() {
+  if(["#reserveLedger","#experiment"].includes(location.hash)) {
+    el("experiment").open=true;
+    el("experiment").scrollIntoView();
+  }
   generation++;
-  if (!location.hash || location.hash==="#reserveLedger") return apply(JSON.stringify(sample),"Sample");
+  if (!location.hash || ["#reserveLedger","#experiment"].includes(location.hash)) return apply(JSON.stringify(sample),"Sample");
   el("holdout").open=true;
   el("holdout").scrollIntoView({block:"start"});
+  if(location.hash==="#holdout") return apply(JSON.stringify(sample),"Sample");
   if(location.hash.startsWith("#replay=")&&location.hash.length<=13000) {
     try {
       const [workflow,...settings]=JSON.parse(decodeURIComponent(location.hash.slice(8)));

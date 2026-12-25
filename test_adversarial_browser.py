@@ -12,6 +12,7 @@ if __name__=="__main__":
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             install(page)
             page.goto(ROOT+"/imprint/index.html")
+            page.locator("#experiment > summary").press("Enter")
             def check():
                 assert not errors,errors
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
@@ -77,8 +78,9 @@ if __name__=="__main__":
             press("#comparisonSettings > summary")
             page.fill("#clear","135")
             assert "$1,080" in page.inner_text("#repairRows")
-            snapshot("challenge")
             press("#share")
+            page.wait_for_selector("#link:visible")
+            snapshot("challenge")
             page.goto(page.input_value("#link"))
             page.reload()
             assert "8 fixed" in page.inner_text("#delta")
@@ -125,6 +127,7 @@ if __name__=="__main__":
             # Narrow an ambiguous +4 order rule with exactly two additional
             # answers. A proposal cannot add evidence until explicitly answered.
             page.goto(ROOT+"/imprint/index.html")
+            page.locator("#experiment > summary").press("Enter")
             press("#lessonSettings > summary")
             page.fill("#tolerance","4")
             for _ in range(2): press("#actions button:first-child")
