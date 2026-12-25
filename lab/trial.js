@@ -21,6 +21,7 @@ function display() {
   const costs={};
   for(const k of ["clear","hold","review"]) {
     if (!el(k).checkValidity()) {
+      el("comparisonSettings").open=true;
       el("error").textContent="Enter whole dollar costs from 0 to 100,000.";
       return;
     }
@@ -36,21 +37,21 @@ function display() {
     const delta=s.cost-s.baseCost;
     return s.tenant.toUpperCase()+" "+(delta===0?"unchanged":usd(Math.abs(delta))+(delta>0?" more":" less"));
   }).join("  /  ");
-  el("summary").textContent=summary+" per cohort vs baseline · "+scores[0].excluded+" teaching matches excluded";
+  el("summary").textContent="Cost compared with checking the order alone · "+summary+(scores[0].excluded?". Skipped "+scores[0].excluded+" teaching examples.":"");
   for(const id of ["share","other","nextCase","openWorker","inspectWorker","rollback"])
     el(id).disabled=false;
   el("invoice").replaceChildren(...scores[0].rows.map(({x})=>new Option(x.name,x.name)));
-  el("advice").textContent="Restoring order-only would repeat "+scores.map(s=>
+  el("advice").textContent="Checking only the order gives "+scores.map(s=>
     (s.rows.length-s.before)+" "+s.tenant+" errors").join(" and ")+
-    ". If the prior policy still fails, pause automation and review those bills manually.";
+    ".";
   const policy=chosen==="actual"?rule:{policy:chosen==="order"?"two_way":"three_way",tolerance:0};
   for(const s of scores) {
     const title=document.createElement("div");
     title.className="metrics";
-    const scope=s.tenant===rule.tenant?"in scope":"hypothetical";
+    const scope=s.tenant===rule.tenant?"selected customer":"what if";
     title.innerHTML=`<strong>${s.tenant}</strong> <span>${scope}</span>
-      <span>${s.before} → ${s.correct}/${s.rows.length} correct</span>
-      <span>${usd(s.baseCost)} → ${usd(s.cost)}</span>
+      <span>${s.correct}/${s.rows.length} correct (was ${s.before})</span>
+      <span>${usd(s.cost)} (was ${usd(s.baseCost)})</span>
       <span>${s.fixes} fixed · ${s.regressions} worse · ${s.reviews} manual</span>
       <b class="${s.pass?"fix":"regression"}">${s.pass?"PASS":"BLOCK"}</b>`;
     const cells=document.createElement("div");
@@ -78,30 +79,30 @@ function display() {
         el("nextCase").onclick=()=>chooseCase(s.tenant+next);
         Recovery.bind(rule,x);
         el("other").textContent="Compare "+(s.tenant==="north"?"South":"North")+" on "+x.name;
-        el("openWorker").textContent="Crash a worker · "+x.name+" ↓";
+        el("openWorker").textContent="Test a crash on "+x.name+"";
         el("linkBox").hidden=true;
         el("flipResult").textContent="";
         const flip=Replay.opposite(policy,x);
         el("flip").disabled=!flip;
-        el("flip").textContent=flip?"Try "+flip.billed+" billed":"No positive bill reverses this rule";
+        el("flip").textContent=flip?"Try "+flip.billed+" billed":"Every positive bill fails";
         el("flip").onclick=()=>{
           const result=Workflow.decide(policy,flip);
           const abstain=guard&&result!==Workflow.decide({policy:"two_way",tolerance:0},flip);
-          el("flipResult").textContent="Candidate turns to "+result+
-            (abstain?" before manual review":"")+". Changed bill only. Original score preserved.";
+          el("flipResult").textContent="The rule would "+result+
+            (abstain?" before manual review":"")+". The score still uses the original bill.";
         };
         document.querySelectorAll(".cells button").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
         const net=x.received-x.returned;
         const limit=policy.policy==="two_way"?x.ordered:Math.min(x.ordered,net);
         const difference=x.north===x.south?"Both customers expect the same result.":
-          "North needs net receipts. South accepts early billing within the order.";
+          "North checks cartons kept. South accepts early billing up to the order quantity.";
         el("trace").innerHTML=`<strong class="${r.change}">${label}</strong>
         <p class="trace">Order ${x.ordered} · Received ${x.received} − ${x.returned} returned = ${net} · Billed ${x.billed}</p>
-        <p>Candidate limit ${limit} + ${policy.tolerance} = ${limit+policy.tolerance}
+        <p>Bill limit ${limit} + ${policy.tolerance} = ${limit+policy.tolerance}
         (${policy.policy==="two_way"?"order":"lower of order and net receipts"}).
         ${r.after==="review"?"Disagreement goes to a reviewer.":""}
-        Expected <strong>${r.want}</strong>. Cost ${usd(r.baseCost)} → ${usd(r.cost)}.</p>
-        <p>${difference} ${r.change==="regression"?"The proposed change would introduce a new error.":r.change==="fix"?"This change would correct a baseline error.":""}</p>
+        Expected <strong>${r.want}</strong>. Cost ${usd(r.cost)} instead of ${usd(r.baseCost)}.</p>
+        <p>${difference} ${r.change==="regression"?"The new rule gets this bill wrong.":r.change==="fix"?"The new rule fixes this bill.":""}</p>
         <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/holdout.json#L${2+9*fixtures.indexOf(x)}-L${9+9*fixtures.indexOf(x)}">Case ${x.name}</a> ·
         <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/lab/replay.js#L6-L31">Scorer</a> ·
         <a href="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/test_lab.py#${r.change==="review"?"L64-L67":r.change==="regression"?"L61-L63":"L57-L61"}">Scoring tests</a>`;
@@ -112,7 +113,7 @@ function display() {
   }
   const first=document.querySelector(".cells .regression");
   el("find").disabled=!first;
-  el("find").textContent=first?"Find a regression":"No new regression";
+  el("find").textContent=first?"Find a new error":"No new errors";
   el("find").onclick=()=>{first.click(); first.focus();};
   if (!el("trace").textContent) document.querySelector(".cells .regression, .cells .fix, .cells .error, .cells .review")?.click();
   if (!el("trace").textContent) document.querySelector(".cells button")?.click();
@@ -121,18 +122,18 @@ function reject() {
   rule=null;Recovery.cancel();
   el("json").textContent=el("link").value="";
   el("panel").hidden=true;
-  el("source").textContent="No active workflow";
-  el("error").textContent="Import blocked. Supply a valid UTF-8 workflow.v2 file (≤4 KiB) with consistent examples.";
+  el("source").textContent="No rule loaded";
+  el("error").textContent="Import blocked. Choose an Imprint rule file up to 4 KB. Its examples must match its rule.";
 }
 function apply(raw,origin,settings) {
   try {rule=Workflow.parse(raw);} catch {reject();return;}
-  el("source").textContent=`${origin} · ${rule.tenant} r${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
+  el("source").textContent=`${origin} · ${rule.tenant} revision ${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
   previous=null;selected=null;Recovery.cancel();
   el("link").value="";
   el("reteach").removeAttribute("href");
   el("other").textContent="Compare the other customer";
   el("nextCase").textContent="Next invoice";
-  el("openWorker").textContent="Crash a worker ↓";
+  el("openWorker").textContent="Test a worker crash";
   checking=false;patched=false;
   el("diagnose").textContent="Find the first failure";
   let resume=null;
@@ -252,8 +253,8 @@ el("share").onclick=()=>{
 };
 function probe(received,billed) {
   const r=Replay.bounds(received,billed);
-  el("limits").textContent=`${billed} billed · +4 permits ${r.fixed} → ${r.byUnits}. 5% permits ${r.percent} → ${r.byRate}. `+
-    (r.byUnits===r.byRate?"Agreement at this size hides a difference.":"A fixed allowance would clear one unit too many under the percentage policy.");
+  el("limits").textContent=`${billed} billed · +4 permits ${r.fixed}, so ${r.byUnits}. 5% permits ${r.percent}, so ${r.byRate}. `+
+    (r.byUnits===r.byRate?"Both rules agree on this delivery. Try the smaller one.":"The fixed allowance accepts one carton too many.");
 }
 el("large").onclick=()=>probe(80,84);
 el("small").onclick=()=>probe(40,43);
@@ -278,11 +279,11 @@ function renderTest(costs) {
   const tested=patched&&!!witness;
   const imported=scope===rule.tenant;
   el("diagnose").textContent="Close failure test";
-  el("specificity").textContent="Supplied lesson · "+Specificity.explain(rule);
+  el("specificity").textContent="Your examples · "+Specificity.explain(rule);
   el("report").hidden=false;
   el("scopeNote").textContent=(imported?"Imported customer":
-    (baseline[rule.tenant].failed.length?"Hypothetical transfer":rule.tenant+" passes · hypothetical transfer"))+
-    " · "+count+" bills · "+r.excluded+" teaching matches excluded";
+    (baseline[rule.tenant].failed.length?"Other customer":rule.tenant+" passes · trying the other customer"))+
+    " · "+count+" bills · "+r.excluded+" teaching bills skipped";
   el("watch").hidden=el("recheck").hidden=!witness;
   const lesson=tested&&imported?lessonLink(rule):null;
   el("returnLesson").hidden=!lesson;
@@ -290,19 +291,19 @@ function renderTest(costs) {
   else el("reteach").removeAttribute("href");
   const basis=r.candidate.policy==="three_way"?"order and net receipts":"order alone";
   el("failure").textContent=witness?"First failure · "+scope+" / "+witness.x.name+
-    (tested?" · "+witness.actual+" → "+witness.after:""):"No failures for "+scope+" on these bills";
-  let reason="Try the other customer. These synthetic cases do not establish accuracy on future invoices.";
+    (tested?" · "+witness.actual+" changed to "+witness.after:""):"No failures for "+scope+" on these bills";
+  let reason="Try the other customer. These results cover the sample bills only.";
   if(witness) {
     const {x,actual,expected}=witness;
     const net=x.received-x.returned;
     const cap=(rule.policy==="two_way"?x.ordered:Math.min(x.ordered,net))+rule.tolerance;
     const allowed=scope==="north"?Math.min(x.ordered,net):x.ordered;
     reason=x.ordered+" ordered · "+x.received+" arrived − "+x.returned+" returned = "+net+" kept. "+
-      x.billed+" billed. Your limit is "+cap+" → "+actual+". "+scope+" checks "+basis+
-      " at +0, allowing "+allowed+" → "+expected+". "+
-      (actual==="hold"?"The supplier waits on a valid bill.":"An unsupported bill would pass.")+
+      x.billed+" billed. Your limit is "+cap+", so "+actual+". "+scope+" checks "+basis+
+      " with no extra cartons. Limit "+allowed+", so "+expected+". "+
+      (actual==="hold"?"The supplier waits on a valid bill.":"The buyer would approve too many cartons.")+
       " Penalty "+usd(costs[actual])+".";
-    el("recheck").textContent=tested?"Undo scoped fix":"Recheck "+scope+" with "+basis+" +0";
+    el("recheck").textContent=tested?"Undo change":"Recheck "+scope+" with "+basis+" and no extras";
     el("watch").onclick=()=>{
       chooseCase(scope+x.name);
       el("trace").scrollIntoView({block:"center"});
@@ -316,16 +317,16 @@ function renderTest(costs) {
     const metrics=s=>s.failed.length+"/"+count+" wrong · "+usd(s.cost);
     row.textContent=tenant.toUpperCase()+"   "+metrics(baseline[tenant]);
     if(tested && tenant===scope) {
-      row.textContent+="   →   "+metrics(fixed);
+      row.textContent+=". After the change, "+metrics(fixed);
       row.className="tested";
     } else if(tested) row.textContent+=" · unchanged";
     el("repairRows").append(row);
   }
-  el("delta").textContent=!tested?"Test the supplied file independently of the comparison settings below.":
+  el("delta").textContent=!tested?"Rechecking changes just this customer’s rule for this test.":
     r.fixes.length+" fixed · "+r.regressions.length+" new errors · "+
-    (fixed.failed.length?"Still blocked. ":"All eligible bills match for "+scope+". ")+
+    (fixed.failed.length?"Still blocked. ":"All tested bills match for "+scope+". ")+
     (conflicts.length?"Conflicts with teaching answer "+conflicts.map(i=>"#"+i).join(", ")+
-      ". Revisit those answers in Imprint before changing the rule.":imported?"All teaching answers retained.":"Simulation only. Your workflow remains scoped to "+rule.tenant+".");
+      ". Revisit those answers in Imprint before changing the rule.":imported?"All teaching answers retained.":"Your rule file still belongs to "+rule.tenant+".");
 }
 el("diagnose").onclick=()=>{
   checking=!checking;patched=false;

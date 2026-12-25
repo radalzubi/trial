@@ -41,3 +41,27 @@
 }
 @media(max-width:385px){.ticket{font-size:.71rem}.ticket em{font-size:.64rem}.ticket strong{font-size:1rem}.stock span,.stock b{font-size:.66rem}}
 @media(max-width:700px){.raceButtons{width:100%}.raceButtons #race{width:100%}.stock span{font-size:.66rem}.eyebrow{letter-spacing:.07em}}
+#reserveLedger #raceSettings:not([hidden]){display:block;font-size:.94rem;border:0;padding:.25rem 0;color:#d5dbee}
+#raceSettings label{display:inline-block;margin:.6rem .25rem 0 0}
+#reserveLedger .raceFooter{align-items:flex-start;justify-content:flex-start}
+summary{min-height:44px;padding:.55rem 0}
+#reserveLedger .raceButtons button{background:#192236;color:inherit;font-weight:500}
+#reserveLedger .raceButtons :is(#race,.recommended){background:#c7bdff;color:#171333;font-weight:700}
+#reserveLedger .raceButtons button:hover{background:#fff;color:#102035}
+#raceInfo{padding-top:.3rem}
+#raceResult{max-width:60ch}
+#raceProof{margin-bottom:.3rem}
+#comparisonSettings fieldset{margin:.25rem 0}
+#comparisonSettings{padding:.2rem 0}
+#holdout>summary{padding:.2rem 0}
+@media(max-width:700px){#raceSettings summary{padding:.3rem 0;min-height:40px}#reserveLedger .raceFooter{gap:.3rem}.raceScene{padding-block:1rem}}
+h1{text-wrap:balance}
+@media(max-width:400px){
+header{padding:.7rem 0;gap:.55rem}
+header nav{font-size:.8rem;gap:.65rem}
+.eyebrow{margin-top:.75rem}
+.intro{margin-bottom:.65rem}
+#reserveLedger{margin-top:.5rem;padding-top:.6rem}
+#reserveLedger .docket{gap:.3rem}
+#raceResult{font-size:1rem;margin-top:.3rem}
+}

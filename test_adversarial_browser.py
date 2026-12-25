@@ -25,10 +25,10 @@ if __name__=="__main__":
                 page.locator("#"+name).screenshot(path=f"dist/{name}-{width}.png")
             for _ in range(2): press("#actions button:first-child")
             check_text=page.inner_text("#why")
-            assert "41 of 42" in check_text and "97 billed → hold" in check_text
+            assert "41 of 42" in check_text and "97 billed would hold" in check_text
             press("#hunt")
             assert "96 arrived − 1 returned" in page.inner_text("#witness")
-            assert "#2 → hold" in page.inner_text("#proposal")
+            assert "#2 to hold" in page.inner_text("#proposal")
             snapshot("sweep")
             page.select_option("#standard","rate")
             assert page.is_hidden("#repair") and "No exact repair" in page.inner_text("#proposal")
@@ -45,7 +45,7 @@ if __name__=="__main__":
             old=page.get_attribute("#send","href")
             press("#repair")
             assert page.is_hidden("#exports")
-            assert "0 mismatches / 556,101 bills · r2" in page.inner_text("#tally")
+            assert "0 mismatches / 556,101 bills · Revision 2" in page.inner_text("#tally")
             press("#revert")
             assert json.loads(page.text_content("#json"))==original
             press("#repair")
@@ -66,14 +66,15 @@ if __name__=="__main__":
             assert "8 fixed" in page.inner_text("#delta")
             assert "0/24 wrong" in page.inner_text("#repairRows")
             page.goto(urljoin(ROOT+"/imprint/index.html",old))
-            page.wait_for_function("document.querySelector('#source').textContent.includes('north r1')")
+            page.wait_for_function("document.querySelector('#source').textContent.includes('north revision 1')")
             press("#diagnose")
             assert "north / h01" in page.inner_text("#failure")
             assert check_text in page.inner_text("#specificity")
-            assert "107 → clear" in page.inner_text("#reason")
-            assert "97 → hold" in page.inner_text("#reason")
+            assert "107, so clear" in page.inner_text("#reason")
+            assert "97, so hold" in page.inner_text("#reason")
             press("#recheck")
             assert "answer #2" in page.inner_text("#delta")
+            press("#comparisonSettings > summary")
             page.fill("#clear","135")
             assert "$1,080" in page.inner_text("#repairRows")
             snapshot("challenge")
@@ -110,10 +111,10 @@ if __name__=="__main__":
                 page.set_input_files("#file",dict(name="external.json",mimeType="application/json",
                                                   buffer=json.dumps(w).encode()))
             upload(arbitrary)
-            page.wait_for_function("document.querySelector('#source').textContent.includes('north r1000000')")
+            page.wait_for_function("document.querySelector('#source').textContent.includes('north revision 1000000')")
             press("#diagnose")
             assert "42 of 42" in page.inner_text("#specificity")
-            assert "116 billed → clear" in page.inner_text("#specificity")
+            assert "116 billed would clear" in page.inner_text("#specificity")
             press("#recheck")
             assert page.is_hidden("#returnLesson")
             assert json.loads(page.text_content("#json"))==arbitrary
@@ -124,6 +125,7 @@ if __name__=="__main__":
             # Narrow an ambiguous +4 order rule with exactly two additional
             # answers. A proposal cannot add evidence until explicitly answered.
             page.goto(ROOT+"/imprint/index.html")
+            press("#lessonSettings > summary")
             page.fill("#tolerance","4")
             for _ in range(2): press("#actions button:first-child")
             assert "37 of 42" in page.inner_text("#why")

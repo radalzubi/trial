@@ -25,7 +25,11 @@ if __name__=="__main__":
             target=Path("dist")
             target.mkdir(exist_ok=True)
             page.screenshot(path=target/f"race{width}.png",full_page=True)
+            assert page.is_checked("#crashRace")
+            assert page.input_value("#arrival")=="simultaneous"
+            assert page.inner_text("#race")=="Run both invoices with a crash"
             for order in ("B","A","simultaneous"):
+                page.click("#raceSettings > summary")
                 page.select_option("#arrival",value=order)
                 page.check("#crashRace")
                 expect("race","reserved",32)
@@ -36,11 +40,12 @@ if __name__=="__main__":
                 assert "receipt.js#L91-L103" in page.get_attribute("#raceSource","href")
                 if order=="B": page.screenshot(path=target/f"lost{width}.png",full_page=True)
                 expect("retryWinner","replayed",32)
+                assert "Retry added $0" in page.inner_text("#raceResult")
                 expect("receiveMore","received",32)
                 expect("reconcile","reconciled",64)
                 assert "$1,600" in page.inner_text("#receiptMoney")
                 expect("retryWinner","replayed",64)
-                assert "Both bills remain backed" in page.inner_text("#raceResult")
+                assert "Both bills still have their own cartons" in page.inner_text("#raceResult")
                 if order=="B":
                     expect("reverseRace","reserved",32)
                     assert page.get_attribute("#reserveLedger","data-winner")=="A"

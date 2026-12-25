@@ -1,14 +1,14 @@
 # Trial
 
-**[Run Trial →](https://radalzubi.github.io/radalzubi/trial/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+**[Run Trial](https://radalzubi.github.io/radalzubi/trial/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-Two valid $800 bills compete for one delivery. Run the workers simultaneously, lose confirmation after commit and reconcile when another 32 cartons arrive. The [shared receipt](lab/receipt.js) uses IndexedDB transactions. Its [SQLite counterpart](reservations.py) tests the same balance with independent connections.
+The buyer received 32 cartons at $25 each. Two different invoices each ask for $800 against that same delivery.
 
-Expand **Compare a rollout** to replay a workflow.v2 from [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) against 24 synthetic invoices. The sample corrects eight North errors but delays eight valid South bills. The single-line contract and the cumulative receipt experiment have separate state. No real payments occur.
+Select **Run both invoices with a crash**. One worker reserves the cartons and stops before it can confirm. Retry that invoice. The saved claim still covers $800 and the retry adds $0. Receive another 32 cartons to see when the second bill can pass.
 
-[Local setup, browser checks and limits](LAB.md) · [Reservation failures](test_reservations.py) · [Per-carton reference model](test_reference.py)
+**Test an Imprint rule on 24 other invoices** opens a separate comparison. North requires delivery. South allows early billing. Import a rule from [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) or try the sample to see which bills would be held unnecessarily. These are fictional invoices. No payments are sent.
 
-**Find the first failure** follows the supplied rule to its first wrong bill. Test one customer’s fix, see which earlier answers it contradicts, and reopen eligible lessons in Imprint. [Paired checks](test_challenge.py) · [Browser round trip](test_adversarial_browser.py)
+[Run locally and review limits](LAB.md) · [Browser transactions](lab/receipt.js) · [SQLite ledger](reservations.py) · [Failure tests](test_reservations.py) · [Carton ownership checks](test_reference.py) · [Comparison tests](test_challenge.py) · [Browser round trip](test_adversarial_browser.py)
 
 [![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
 

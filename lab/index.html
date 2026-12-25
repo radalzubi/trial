@@ -1,84 +1,87 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trial · Release control</title>
+<title>Trial · Two invoices, one delivery</title>
 <link rel="stylesheet" href="trial.css"><link rel="stylesheet" href="race.css">
 <script defer src="workflow.js"></script><script defer src="specificity.js"></script><script defer src="receipt.js"></script><script defer src="race.js"></script>
 <script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="challenge.js"></script><script defer src="trial.js"></script>
 </head><body>
-<header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
+<header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original demo</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
-<div class="eyebrow">Trial &nbsp; / &nbsp; Synthetic receiving dock</div>
-<h1>Would you pay twice?</h1>
-<p class="intro">Only 32 of 96 cartons arrived at $25 each. Two workers see different invoices for the same 32. Approving both would pay <strong>$800 for goods still on the road.</strong> No real payments.</p>
+<div class="eyebrow">Accounts payable simulation</div>
+<h1>Two bills claim the same 32 cartons.</h1>
+<p class="intro">You ordered 96 cartons at $25 each. Only 32 arrived. Two different invoices each ask for $800. Approving both would <strong>overpay the supplier by $800.</strong></p>
 <section id="reserveLedger" aria-label="Competing invoice reservations">
-<div class="docket"><span>North · PO 96</span><span id="receiptTotal"></span><span id="receiptMoney"></span></div>
+<div class="docket"><span>North · 96 ordered</span><span id="receiptTotal"></span><span id="receiptMoney"></span></div>
 <div class="raceScene">
 <div class="ticket" id="laneA"><em>Worker A</em><span>INV-A · 32</span><strong>$800</strong><b id="statusA"></b></div>
 <div class="raceTrack"></div>
-<div class="stock"><svg id="crateStack" viewBox="0 0 240 200" role="img" aria-label="32 cartons"></svg><b>One shared pallet</b><span id="receiptUsage"></span></div>
+<div class="stock"><svg id="crateStack" viewBox="0 0 240 200" role="img" aria-label="32 cartons"></svg><b>Shared pallet</b><span id="receiptUsage"></span></div>
 <div class="raceTrack reverse"></div>
 <div class="ticket" id="laneB"><em>Worker B</em><span>INV-B · 32</span><strong>$800</strong><b id="statusB"></b></div>
 </div>
 <div class="raceFooter">
-<div id="raceSettings"><label>Arrival <select id="arrival"><option value="A">A first</option><option value="B">B first</option><option value="simultaneous">Simultaneous</option></select></label>
-<label><input type="checkbox" id="crashRace"> Crash after commit</label></div>
-<div class="raceButtons"><button id="race">Run both invoices →</button>
-<button id="retryWinner" hidden>Replay winner</button><button id="receiveMore" hidden>Receive 32 more</button>
-<button id="reconcile" hidden>Reconcile</button><button id="reverseRace" hidden>New race</button><button id="resetRace" hidden>Reset race</button></div></div>
+<div class="raceButtons"><button id="race">Run both invoices with a crash</button>
+<button id="retryWinner" hidden>Retry invoice</button><button id="receiveMore" hidden>Receive 32 more cartons</button>
+<button id="reconcile" hidden>Check the waiting bill</button><button id="reverseRace" hidden>New race</button><button id="resetRace" hidden>Start over</button></div><details id="raceSettings"><summary>Arrival order and crash settings</summary>
+<label>First invoice <select id="arrival"><option value="A">A first</option><option value="B">B first</option><option value="simultaneous" selected>Both at once</option></select></label>
+<label><input type="checkbox" id="crashRace" checked> Crash after saving</label></details></div>
 <p id="raceResult" role="status"></p>
 <p id="raceProof" hidden><a id="raceSource">Reservation logic</a> · <a id="raceTest">Failure test</a></p>
-<details id="raceInfo"><summary>Inspect the shared ledger and tests</summary>
-<p>Each invoice alone fits the order and net receipts. Different IDs defeat a duplicate-ID check. Each worker reads and reserves the remaining balance within a single IndexedDB transaction. With simultaneous arrivals the transaction order decides the winner. Reopening after a lost reply reads the committed state. Replaying the same ID cannot reserve twice.</p>
-<p>Each run uses its own synthetic purchase order. A reset deletes that run. This experiment is separate from workflow.v2 and the frozen holdout. It simulates reservations, never payments.</p>
+<details id="raceInfo"><summary>How the workers share one delivery</summary>
+<p>Invoice A and invoice B have different IDs. A duplicate check alone would let both through. Each worker checks the balance and reserves cartons in one IndexedDB transaction. If both start together, the first transaction to reserve the cartons wins. After a crash, retrying that ID reads the saved result.</p>
+<p>This simulation reserves cartons, never pays money. Starting over clears the order. The rule comparison below uses separate invoices.</p>
 <pre id="raceEvidence"></pre>
 <a href="https://github.com/radalzubi/trial/blob/main/lab/receipt.js">Browser transactions</a> · <a href="https://github.com/radalzubi/trial/blob/main/reservations.py">SQLite implementation</a> · <a href="https://github.com/radalzubi/trial/blob/main/test_reservations.py">Race and recovery tests</a>
 </details>
 </section>
-<details id="holdout"><summary>Compare a rollout on 24 held-out bills · Import Imprint</summary>
-<h2>Who waits if you tighten the rule?</h2>
-<p>The sample corrects eight North errors and delays eight valid South bills. Change the rule to see who benefits. North needs receipts. South accepts early billing.</p>
+<details id="holdout"><summary>Test an Imprint rule on 24 other invoices</summary>
+<h2>Which bills would you delay?</h2>
+<p>North pays only for cartons it keeps. South allows early billing up to the order. This comparison tests one sample bill at a time, separately from the shared pallet above.</p>
 <div class="bar"><span id="source"></span>
-<label class="upload">Import workflow.v2<input type="file" id="file" accept=".json,application/json"></label>
+<label class="upload">Import rule<input type="file" id="file" accept=".json,application/json"></label>
 <button id="sample">Load sample</button></div>
 <p id="error" role="alert"></p>
 <section id="panel" hidden>
-<section id="challenge" aria-label="Test supplied workflow">
+<section id="challenge" aria-label="Test the imported rule">
 <button class="accent" id="diagnose">Find the first failure</button>
 <div id="report" hidden>
 <div class="toolbar"><label>Check <select id="scope"><option value="north">North</option><option value="south">South</option></select></label>
 <span id="scopeNote"></span></div>
 <div role="status"><h3 id="failure"></h3><p id="reason"></p>
 <div id="repairRows"></div><p id="delta"></p><p id="specificity"></p></div>
-<button id="recheck">Test a scoped fix</button>
-<button id="watch">Inspect original bill ↓</button>
-<p id="returnLesson" hidden><a id="reteach">Revise these answers in Imprint →</a></p>
-<details><summary>What does the test protect?</summary>
-<p>We check your supplied rule first on its customer, then simulate transfer if it passes. Cases follow file order. North requires the order and net receipt. South allows early billing up to the order. Both use zero allowance. This fixed benchmark supplies the proposed change before scoring. Only the selected row changes. The same training matches are excluded on both sides. Costs use the controls below. Policy previews, abstention and rollback in the comparison below are separate. Nothing edits the file, grants access or changes the worker.</p>
+<button id="recheck">Test a change for this customer</button>
+<button id="watch">Inspect the bill</button>
+<p id="returnLesson" hidden><a id="reteach">Revise these answers in Imprint</a></p>
+<details><summary>How we choose and recheck the first error</summary>
+<p>Trial checks your rule against the customer’s terms in file order. If every bill passes, it tries the other customer. The proposed change uses that customer’s terms with zero extra cartons allowed. The same teaching examples stay out of both scores. Rechecking leaves your file, the other customer and the worker unchanged.</p>
 <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/lab/challenge.js">Paired comparison</a> · <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/test_challenge.py">Independent checks</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/lab/specificity.js#L37-L73">Shortest check</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/test_specificity.py#L58-L111">Minimality tests</a></details>
 </div></section>
-<div class="controls"><label>Against order-only <select id="policy">
-<option value="actual">As supplied</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>
+<details id="comparisonSettings"><summary>Change the rule, review policy or costs</summary><div class="controls"><label>Compare with order only <select id="policy">
+<option value="actual">Imported or sample rule</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>
 </select></label>
-<label><input type="checkbox" id="guard"> Abstain on disagreements</label>
-<button id="rollback">Roll back to order-only</button><button id="undoRollback" hidden>Undo rollback</button></div>
+<label><input type="checkbox" id="guard"> Send disagreements to review</label>
+<button id="rollback">Roll back to order-only</button><button id="undoRollback" hidden>Undo rollback</button></div><fieldset><legend>Assumed cost per case · USD</legend>
+<label>Wrong approval <input type="number" id="clear" min="0" max="100000" value="250" required></label>
+<label>Needless hold <input type="number" id="hold" min="0" max="100000" value="14" required></label>
+<label>Manual review <input type="number" id="review" min="0" max="100000" value="8" required></label></fieldset></details>
 <p id="summary" role="status"></p>
 <div class="toolbar">
-<button id="find">Find a regression</button>
-<button id="openWorker" class="accent">Crash a worker ↓</button>
+<button id="find">Find a new error</button>
+<button id="openWorker" class="accent">Test a worker crash</button>
 <button id="share">Share replay</button></div>
 <label id="linkBox" hidden>Replay URL · includes synthetic examples and costs <input id="link" type="text" readonly></label>
 <div id="cohorts"></div>
 <p id="caseKeys">Arrow keys move between cases. Enter inspects a bill. Selecting another invoice resets its worker run.</p>
-<div class="key"><span class="fix">+ Fixed</span><span class="regression">− Regression</span><span class="error">× Still wrong</span><span class="review">? Manual</span><span>· Still correct</span></div>
+<div class="key"><span class="fix">+ Fixed</span><span class="regression">− New error</span><span class="error">× Still wrong</span><span class="review">? Manual</span><span>· Still correct</span></div>
 <article id="trace" aria-live="polite"></article>
 <div class="toolbar">
 <button id="flip">Flip the bill</button>
 <button id="other">Compare the other customer</button><button id="nextCase">Next invoice</button>
-<button id="inspectWorker">Retry this invoice ↓</button>
+<button id="inspectWorker">Retry this invoice</button>
 </div>
 <p id="flipResult" role="status"></p>
 <section id="ledger" data-phase="idle" aria-label="Worker crash simulation">
-<div class="workerTitle"><div><div class="eyebrow">Fault injection · local run</div><h2>One bill. Two attempts.</h2></div>
+<div class="workerTitle"><div><div class="eyebrow">Simulated worker crash</div><h2>Can a retry change the decision?</h2></div>
 <label>Invoice <select id="invoice"></select></label></div>
 <p id="workerCase"></p>
 <div id="circuit" aria-hidden="true">
@@ -92,7 +95,7 @@
   <b id="writeCount">0 writes</b><span id="recordState"></span></div>
 </div>
 <div class="toolbar" id="workerControls">
-<button class="accent" id="kill">Crash after commit</button>
+<button class="accent" id="kill">Crash after saving</button>
 <button id="retrySame" disabled>Retry unchanged</button>
 <button id="retryChanged" disabled>Change billed units</button>
 <button id="retryForeign" disabled>Switch customer</button>
@@ -102,10 +105,10 @@
 <div id="receipt" hidden>
 <p id="difference"></p><ol id="eventLog"></ol>
 </div>
-<details><summary>See the exact intent and reproduce in SQLite</summary>
+<details><summary>Inspect the saved request and repeat in SQLite</summary>
 <p id="execution"></p>
 <pre id="effects"></pre>
-<p>Save this workflow as workflow.v2.json in your local Trial checkout. The Python replay uses a real child process and the ERP’s designated d08 crash slot.</p>
+<p>Save the rule as workflow.v2.json in a local copy of Trial. The Python command stops a child process after it saves the decision for day 8.</p>
 <code id="command"></code>
 <p><a href="https://github.com/radalzubi/trial/blob/main/lab/delivery.js">Browser ledger</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/replay_worker.py">SQLite reproduction</a> ·
@@ -113,20 +116,17 @@
 </details>
 </section>
 <p id="advice"></p>
-<fieldset><legend>Assumed cost per case · USD</legend>
-<label>Wrong clearance <input type="number" id="clear" min="0" max="100000" value="250" required></label>
-<label>Needless hold <input type="number" id="hold" min="0" max="100000" value="14" required></label>
-<label>Manual review <input type="number" id="review" min="0" max="100000" value="8" required></label></fieldset>
-<details><summary>Inspect the imported rule</summary><button id="saveRule">Save workflow.v2.json</button><pre id="json"></pre></details>
+
+<details><summary>Inspect the imported rule</summary><button id="saveRule">Download rule file</button><pre id="json"></pre></details>
 </section>
 <section class="experiments" aria-label="Independent failure demonstrations">
-<h2>Would +4 always equal 5%?</h2>
-<p>Test a separate receipt policy on a 100-unit order. Both checks round down to whole units. The percentage rule cannot be expressed in workflow.v2.</p>
+<details id="allowanceTest"><summary>Compare four extra cartons with a 5% allowance</summary>
+<p>On a separate 100-carton order, compare a fixed allowance with 5% of the delivery, rounded down. Imprint accepts fixed allowances only.</p>
 <button id="large">84 billed / 80 received</button>
 <button id="small">43 billed / 40 received</button>
 <p role="status" id="limits"></p>
 <a href="https://github.com/radalzubi/trial/blob/main/EXTERNAL.md">Worked examples</a> ·
-<a href="https://github.com/radalzubi/trial/blob/main/vendor_check.py#L35-L41">Negative control</a>
+<a href="https://github.com/radalzubi/trial/blob/main/vendor_check.py#L35-L41">Test the difference</a></details>
 <details><summary>Inspect a recorded SQLite crash in the original 30-day suite</summary>
 <p>Step through a recorded SQLite run of North's day 8, separate from your import. The worker dies after committing. A replay must find the same customer, invoice, invoice version and payload.</p>
 <button id="next">Replay crash</button> <button id="isolate">Try a different customer</button>
@@ -135,12 +135,12 @@
 <a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L198-L239">Crash and isolation tests</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L246-L260">Session checks</a></p></details>
 </section>
-<details><summary>Scoring, scope and rollback</summary>
-<p>The public <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24-case holdout</a> has two frozen labels per case. Matching demonstration quantities are excluded. The file's tenant receives the actual evaluation. The other row applies only the policy and allowance to public fixtures as a hypothetical comparison. No tenant access is granted.</p>
-<p>Both gates require known quantities. The order check allows billed units up to the order plus the allowance. The receipt check also caps them at gross receipts less returns plus the allowance. All prices match. Baseline order-only has zero allowance.</p>
-<p>Each row compares baseline to candidate. A wrong clearance, needless hold or manual review incurs only its stated cost. Abstention sends disagreement or missing counts to a reviewer. Any unresolved or wrong case blocks the gate regardless of cost. Rollback restores the baseline in this simulation only. It can reintroduce errors. Rollback leaves the worker and reservation records unchanged.</p>
+<details><summary>How Trial counts errors and reverses a change</summary>
+<p>The <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24 sample bills</a> each have two expected decisions. Trial skips bills you used for teaching. Only the customer named in your rule is in scope. The other row shows what would happen under different payment terms.</p>
+<p>The starting rule accepts bills up to the order quantity. The stricter rule also checks how many cartons arrived, less returns. Both hold bills with missing counts. Prices match.</p>
+<p>Wrong approvals, unnecessary holds and manual reviews each incur the cost you set. Any error or review blocks automatic approval. Rolling back restores the starting rule and can bring back errors. It leaves the saved worker decision and reservations alone.</p>
 <p><a href="https://github.com/radalzubi/trial/blob/main/LAB.md">Reproduce the benchmark</a> · <a href="https://github.com/radalzubi/trial/blob/main/erp.py">Inspect the SQLite engine</a></p>
 </details>
 </details>
-<p><a href="https://radalzubi.github.io/radalzubi/tallam/index.html">Next experiment · Tallam →</a></p>
+<p><a href="https://radalzubi.github.io/radalzubi/tallam/index.html">Next project · Tallam</a></p>
 </main></body></html>

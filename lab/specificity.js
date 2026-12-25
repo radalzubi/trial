@@ -74,10 +74,10 @@ const Specificity=(()=>{
 
   function explain(rule){
     const {count,witnesses,space}=identify(rule);
-    if(!witnesses.length) return "These answers identify this rule alone across all 42 combinations.";
-    const lines=witnesses.map(x=>x.received+" received, "+x.billed+" billed → "+x.decision);
-    return count+" of 42 rules still fit. A shortest check for this rule uses 96 ordered and no returns. Try "+
-      lines.join(" and ")+". Predicted answers only. Your lesson stays unchanged."+
+    if(!witnesses.length) return "Your answers identify this rule alone.";
+    const lines=witnesses.map(x=>x.received+" received, "+x.billed+" billed would "+x.decision);
+    return count+" of 42 rules still fit. For 96 ordered with no returns, try " + lines.length + (lines.length===1?" more bill. ":" more bills. ")+
+      lines.join(" and ")+". These predictions do not change your answers."+
       (space?"":" The full check would exceed 12 answers.");
   }
   return {identify,conflict,explain};

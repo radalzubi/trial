@@ -40,7 +40,7 @@ const Recovery = (() => {
   function describe(intent) {
     const {ordered,billed,received,returned}=intent.line;
     const cap=(intent.policy==="three_way"?Math.min(ordered,received-returned):ordered)+intent.allowance;
-    return billed+" billed "+(billed>cap?">":"≤")+" "+cap+" permitted → "+intent.decision.toUpperCase();
+    return billed+" billed "+(billed>cap?">":"≤")+" "+cap+" allowed. "+intent.decision.toUpperCase();
   }
   function fields() {
     write("execution",mode+" The ledger is in page memory. It survives worker termination and clears on reset or reload. The browser compares all intent fields directly. SQLite compares stored fingerprints.");
@@ -56,7 +56,7 @@ const Recovery = (() => {
     write("intentLabel",imported.tenant);
     write("sourceState",fixture.name+" · r"+imported.revision);
     write("workerCase",`Supplied rule · ${imported.policy==="two_way"?"order only":"net receipts"} +${imported.tolerance} · ${describe(lastIntent)}.`);
-    write("outcome","Stop the worker after it saves the quantity decision but before it receives confirmation. Can a retry overwrite the first result?");
+    write("outcome","Stop the worker after it saves a decision. Retry the bill unchanged or alter it to see what the worker refuses.");
     write("command","python3 -B -S replay_worker.py workflow.v2.json --case "+fixture.name);
     controlsFor("idle");fields();
   }
@@ -73,7 +73,7 @@ const Recovery = (() => {
     const record=journal.read();
     if(!record || (kind==="start" && verdict!=="committed")) {
       controlsFor("error");
-      write("outcome","The intent did not match the queued invoice. Reset the run.");
+      write("outcome","The request differed from the original invoice. Reset the run.");
       return;
     }
     branch=kind;
@@ -81,20 +81,20 @@ const Recovery = (() => {
     let title,why;
     if(verdict==="committed") {
       title="Confirmation lost · The first decision survived.";
-      why="Retry the original request or alter one field under the same invoice key.";
+      why="Retry the same bill, change its quantity or switch customers.";
       event("Committed "+record.decision.toUpperCase()+" once under "+key+".");
       event("Stopped worker 1 before confirmation. The ledger remains readable.");
       controlsFor("lost");
     } else {
       if(verdict==="deduplicated") {
         title="Recovered · The worker read the existing decision. No second write.";
-        why="Customer, invoice, revision, rule, observed quantities and decision matched.";
+        why="The customer, bill, rule and quantities all matched.";
       } else if(verdict==="blocked") {
-        title="Blocked · Same key, different bill.";
-        why=`Billed ${record.line.billed} → ${intent.line.billed}. ${describe(intent)}. A changed payload requires review even if the result is unchanged.`;
+        title="Blocked · Same invoice ID, different bill.";
+        why=`Billed ${record.line.billed} changed to ${intent.line.billed}. ${describe(intent)}. Any change needs review, even if the decision stays the same.`;
       } else {
         title="Denied · This invoice belongs to "+record.tenant+".";
-        why=intent.tenant+" cannot retry "+key+". The file's scope remains "+imported.tenant+".";
+        why=intent.tenant+" cannot retry "+key+". The rule still belongs to "+imported.tenant+".";
       }
       event("Attempt "+attempt+" · "+title);
       controlsFor(verdict);
@@ -123,7 +123,7 @@ const Recovery = (() => {
     const id=generation;
     attempt++;
     controlsFor("sending");
-    write("outcome","Evaluating the supplied workflow in an isolated attempt…");
+    write("outcome","Checking the bill…");
     function local() {
       if(id!==generation) return;
       mode="Worker unavailable. This is an in-thread simulation of worker loss.";
