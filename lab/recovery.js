@@ -110,6 +110,14 @@ const Recovery = (() => {
   function run(kind) {
     if(!journal || task || (kind==="start")!==(journal.count()===0)) return;
     const job=journal.job(kind==="start"?"same":kind);
+    const from=document.activeElement;
+    function complete(intent) {
+      finish(kind,intent);
+      // Disabled pending controls lose focus. Do not steal it back after navigation.
+      if(controls.includes(from?.id) && document.activeElement===document.body) {
+        node(kind==="start"?"retrySame":from.id).focus({preventScroll:true});
+      }
+    }
     stop();
     const id=generation;
     attempt++;
@@ -120,7 +128,7 @@ const Recovery = (() => {
       mode="Worker unavailable. This is an in-thread simulation of worker loss.";
       task?.worker?.terminate();
       if(task) clearTimeout(task.timer);
-      finish(kind,Delivery.prepare(job));
+      complete(Delivery.prepare(job));
       write("outcome",node("outcome").textContent+" (Simulated worker)");
     }
     try {
@@ -131,7 +139,7 @@ const Recovery = (() => {
         if(id!==generation) return;
         mode="Live Web Worker terminated after the page received its proposal.";
         // Commit on the page and terminate the proposing worker without an acknowledgement.
-        finish(kind,data);
+        complete(data);
       };
       worker.postMessage(job);
     } catch { local(); }

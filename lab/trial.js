@@ -50,6 +50,9 @@ function display() {
       <b class="${s.pass?"fix":"regression"}">${s.pass?"PASS":"BLOCK"}</b>`;
     const cells=document.createElement("div");
     cells.className="cells";
+    cells.setAttribute("role","toolbar");
+    cells.setAttribute("aria-label",s.tenant+" invoices");
+    cells.setAttribute("aria-describedby","caseKeys");
     el("cohorts").append(title,cells);
     for (const r of s.rows) {
       const x=r.x;
@@ -59,9 +62,11 @@ function display() {
       const label=`${s.tenant} ${x.name} · ${r.change} · ${r.before} to ${r.after}`;
       b.title=label;b.setAttribute("aria-label",label);
       b.dataset.key=s.tenant+x.name;
+      b.tabIndex=cells.childElementCount===0?0:-1;
       b.setAttribute("aria-pressed","false");
       b.onclick=()=>{
         selected=s.tenant+x.name;
+        setTabStop(b);
         el("invoice").value=x.name;
         Recovery.bind(rule,x);
         el("other").textContent="Compare "+(s.tenant==="north"?"South":"North")+" on "+x.name;
@@ -165,6 +170,30 @@ el("file").onchange=async()=>{
 };
 el("sample").onclick=()=>{generation++;apply(JSON.stringify(sample),"Sample");};
 el("policy").onchange=el("guard").onchange=()=>{previous=null;display();};
+function setTabStop(button) {
+  const previous=button.parentElement.querySelector('[tabindex="0"]');
+  if(previous) previous.tabIndex=-1;
+  button.tabIndex=0;
+}
+el("cohorts").onkeydown=event=>{
+  const current=event.target;
+  if(!current.matches(".cells button")||event.altKey||event.ctrlKey||event.metaKey) return;
+  const row=current.parentElement;
+  const others=[...el("cohorts").querySelectorAll(".cells")];
+  const i=Array.from(row.children).indexOf(current);
+  const next={
+    ArrowRight:current.nextElementSibling||row.firstElementChild,
+    ArrowLeft:current.previousElementSibling||row.lastElementChild,
+    ArrowUp:others[0].children[i],
+    ArrowDown:others[1].children[i],
+    Home:row.firstElementChild,
+    End:row.lastElementChild
+  };
+  if(!Object.hasOwn(next,event.key)) return;
+  event.preventDefault();
+  setTabStop(next[event.key]);
+  next[event.key].focus();
+};
 function chooseCase(key) {
   const b=document.querySelector('[data-key="'+key+'"]');
   if(b) b.click();

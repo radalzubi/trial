@@ -73,3 +73,4 @@ button:disabled{opacity:.7;cursor:default}
 #ledger:not([data-phase=idle]) .chip+.wire i{animation-delay:.22s}
 @keyframes send{from{left:0}to{left:calc(100% - 11px)}}}
 @media(max-width:700px){#circuit{padding:1rem 0;grid-template-columns:1fr 6% 1fr 6% 1fr}.device{font-size:.74rem}.wire{transform:translateY(-1.1rem)}#ledger .toolbar,.toolbar{gap:.45rem}.toolbar button,#ledger .toolbar button{font-size:.88rem;padding-inline:.65rem}.device svg{max-width:68px}#ledger #eventLog{font-size:.8rem}}
+#caseKeys{font-size:.88rem;color:#c3cde2;margin:.25rem 0 .65rem}

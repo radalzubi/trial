@@ -153,6 +153,19 @@ def exercise(browser, width):
     assert "Imprint link" in page.inner_text("#source")
     assert json.loads(page.text_content("#json"))==workflow
     assert "2,000 less" in page.inner_text("#summary")
+    assert page.locator('.cells [tabindex="0"]').count()==2
+    if not mobile:
+        page.locator("#share").focus()
+        page.keyboard.press("Tab")
+        for key,target in [("ArrowRight","northh02"),("End","northh24"),("Home","northh01"),
+                           ("ArrowDown","southh01"),("ArrowUp","northh01")]:
+            page.keyboard.press(key)
+            assert page.evaluate("document.activeElement.dataset.key")==target
+        page.keyboard.press("Enter")
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.dataset.key")=="southh01"
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.textContent")=="Case h01"
     activate(page.locator("#openWorker"))
     def fault(button, phase):
         use(button)
