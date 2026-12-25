@@ -1,8 +1,12 @@
 # Trial
 
+**[Run Trial →](https://radalzubi.github.io/radalzubi/trial/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+
+Try a stricter payment rule on the held-out invoices. Compare North and South before deciding whether to roll back.
+
 [![Verify](https://github.com/radalzubi/trial/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/trial/actions/workflows/check.yml)
 
-**[Try Trial in your browser](https://rad-alzubi.snugcactus.chatgpt.site/trial/)**
+**[Open the original Trial demo](https://rad-alzubi.snugcactus.chatgpt.site/trial/)**
 
 The browser rescores captured SQLite runs. Run the Python app below to execute fresh transactions. [Test the limits of a fixed allowance](EXTERNAL.md) on examples adapted from Oracle and Microsoft.
 
