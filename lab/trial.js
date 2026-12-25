@@ -2,12 +2,14 @@
 const el = id=>document.getElementById(id);
 const usd = n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 const symbols={fix:"+",regression:"−",error:"×",review:"?",same:"·"};
-let rule, selected, generation=0;
+let rule, selected, generation=0, previous=null;
 if (/\/trial\/(index\.html)?$/.test(location.pathname)) el("teach").href="../imprint/index.html";
 
 function display() {
   el("linkBox").hidden=true;
-  el("share").disabled=el("find").disabled=el("flip").disabled=true;
+  for(const id of ["share","find","flip","other","openWorker","inspectWorker","rollback"])
+    el(id).disabled=true;
+  el("undoRollback").hidden=!previous;
   el("advice").textContent=el("flipResult").textContent="";
   if (!rule) return;
   el("cohorts").replaceChildren();
@@ -30,7 +32,9 @@ function display() {
     return s.tenant.toUpperCase()+" "+(delta===0?"unchanged":usd(Math.abs(delta))+(delta>0?" more":" less"));
   }).join("  /  ");
   el("summary").textContent=summary+" per cohort vs baseline · "+scores[0].excluded+" teaching matches excluded";
-  el("share").disabled=false;
+  for(const id of ["share","other","openWorker","inspectWorker","rollback"])
+    el(id).disabled=false;
+  el("invoice").replaceChildren(...scores[0].rows.map(({x})=>new Option(x.name,x.name)));
   el("advice").textContent="Restoring order-only would repeat "+scores.map(s=>
     (s.rows.length-s.before)+" "+s.tenant+" errors").join(" and ")+
     ". If the prior policy still fails, pause automation and review those bills manually.";
@@ -54,9 +58,14 @@ function display() {
       b.textContent=symbols[r.change];
       const label=`${s.tenant} ${x.name} · ${r.change} · ${r.before} to ${r.after}`;
       b.title=label;b.setAttribute("aria-label",label);
+      b.dataset.key=s.tenant+x.name;
       b.setAttribute("aria-pressed","false");
       b.onclick=()=>{
         selected=s.tenant+x.name;
+        el("invoice").value=x.name;
+        Recovery.bind(rule,x);
+        el("other").textContent="Compare "+(s.tenant==="north"?"South":"North")+" on "+x.name;
+        el("openWorker").textContent="Crash a worker · "+x.name+" ↓";
         el("linkBox").hidden=true;
         el("flipResult").textContent="";
         const flip=Replay.opposite(policy,x);
@@ -71,12 +80,15 @@ function display() {
         document.querySelectorAll(".cells button").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
         const net=x.received-x.returned;
         const limit=policy.policy==="two_way"?x.ordered:Math.min(x.ordered,net);
+        const difference=x.north===x.south?"Both customers expect the same result.":
+          "North needs net receipts. South accepts early billing within the order.";
         el("trace").innerHTML=`<strong class="${r.change}">${label}</strong>
         <p class="trace">Order ${x.ordered} · Received ${x.received} − ${x.returned} returned = ${net} · Billed ${x.billed}</p>
         <p>Candidate limit ${limit} + ${policy.tolerance} = ${limit+policy.tolerance}
         (${policy.policy==="two_way"?"order":"lower of order and net receipts"}).
         ${r.after==="review"?"Disagreement goes to a reviewer.":""}
         Expected <strong>${r.want}</strong>. Cost ${usd(r.baseCost)} → ${usd(r.cost)}.</p>
+        <p>${difference} ${r.change==="regression"?"The proposed change would introduce a new error.":r.change==="fix"?"This change would correct a baseline error.":""}</p>
         <a href="https://github.com/radalzubi/trial/blob/main/holdout.json#L${2+9*fixtures.indexOf(x)}-L${9+9*fixtures.indexOf(x)}">Case ${x.name}</a> ·
         <a href="https://github.com/radalzubi/trial/blob/main/lab/replay.js#L6-L30">Scorer</a> ·
         <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py#L49">Failure tests</a>`;
@@ -93,7 +105,7 @@ function display() {
   if (!el("trace").textContent) document.querySelector(".cells button")?.click();
 }
 function reject() {
-  rule=null;
+  rule=null;Recovery.cancel();
   el("panel").hidden=true;
   el("source").textContent="No active workflow";
   el("error").textContent="Import blocked. Supply a valid UTF-8 workflow.v2 file (≤4 KiB) with consistent examples.";
@@ -101,19 +113,30 @@ function reject() {
 function apply(raw,origin,settings) {
   try {rule=Workflow.parse(raw);} catch {reject();return;}
   el("source").textContent=`${origin} · ${rule.tenant} r${rule.revision} · ${rule.policy==="two_way"?"order only":"net receipts"} +${rule.tolerance}`;
-  selected=null;
+  previous=null;selected=null;Recovery.cancel();
+  let resume=null;
   el("panel").hidden=false;
   el("policy").value="actual";el("guard").checked=false;
   if(settings) {
     const [mode,manual,key,...prices]=settings;
+    if(prices.length===4) {
+      const extra=prices.pop();
+      if(!extra || ![null,"start","same","changed","foreign"].includes(extra.branch)
+        || !(extra.previous===null || (Array.isArray(extra.previous) && extra.previous.length===2
+          && ["actual","order","receipt"].includes(extra.previous[0]) && typeof extra.previous[1]==="boolean"))) return reject();
+      resume=extra.branch;
+      previous=extra.previous;
+    }
     if(!["actual","order","receipt"].includes(mode)||typeof manual!=="boolean"
       ||typeof key!=="string"||!/^(north|south)h(0[1-9]|1[0-9]|2[0-4])$/.test(key)
       ||prices.length!==3||prices.some(n=>!Number.isInteger(n)||n<0||n>100000)) return reject();
+    if(!fixtures.some(x=>x.name===key.slice(5) && !rule.examples.some(r=>Workflow.key(x)===Workflow.key(r)))) return reject();
     el("policy").value=mode;el("guard").checked=manual;selected=key;
     ["clear","hold","review"].forEach((k,i)=>el(k).value=prices[i]);
   }
   el("json").textContent=JSON.stringify(rule,null,2);
   display();
+  if(resume) Recovery.replay(resume);
 }
 function openLink() {
   generation++;
@@ -141,15 +164,37 @@ el("file").onchange=async()=>{
   if(id===generation) apply(raw,"File");
 };
 el("sample").onclick=()=>{generation++;apply(JSON.stringify(sample),"Sample");};
-el("policy").onchange=el("guard").onchange=display;
+el("policy").onchange=el("guard").onchange=()=>{previous=null;display();};
+function chooseCase(key) {
+  const b=document.querySelector('[data-key="'+key+'"]');
+  if(b) b.click();
+}
+el("invoice").onchange=()=>chooseCase(selected.slice(0,5)+el("invoice").value);
+el("other").onclick=()=>chooseCase((selected.startsWith("north")?"south":"north")+selected.slice(5));
+el("openWorker").onclick=el("inspectWorker").onclick=Recovery.focus;
+el("saveRule").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(rule)],{type:"application/json"}));
+  link.download="workflow.v2.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
 for(const k of ["clear","hold","review"]) el(k).oninput=display;
+el("undoRollback").onclick=()=>{
+  if(!previous) return;
+  el("policy").value=previous[0];el("guard").checked=previous[1];previous=null;
+  display();
+  el("summary").textContent+=" · Prior comparison restored";
+  el("rollback").focus();
+};
 el("rollback").onclick=()=>{
+  if(!previous) previous=[el("policy").value,el("guard").checked];
   el("policy").value="order";el("guard").checked=false;display();
   el("summary").textContent+=" · Simulation rolled back";
 };
 el("share").onclick=()=>{
   const state=[JSON.stringify(rule),el("policy").value,el("guard").checked,selected,
-    ...["clear","hold","review"].map(k=>el(k).valueAsNumber)];
+    ...["clear","hold","review"].map(k=>el(k).valueAsNumber),{branch:Recovery.branch(),previous}];
   el("link").value=location.href.split("#")[0]+"#replay="+encodeURIComponent(JSON.stringify(state));
   el("linkBox").hidden=false;el("link").select();
 };

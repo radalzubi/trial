@@ -41,3 +41,35 @@ input[type=number]{width:7em}details{padding:.9rem 0;border-bottom:1px solid #48
 #log:empty{display:none}
 button:disabled{opacity:.7;cursor:default}
 @media(max-width:480px){.cells{grid-template-columns:repeat(7,minmax(0,1fr))}.controls select{max-width:100%}.upload{max-width:100%}input[type=file]{min-width:0}.metrics{font-size:.85rem}}
+.toolbar,.workerTitle{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.toolbar .accent{background:#c7bdff;color:#18112f;border-color:#c7bdff;font-weight:700}
+.toolbar .accent:hover{background:white}
+.controls #undoRollback{margin-left:0}
+#ledger{scroll-margin:1rem;background:linear-gradient(140deg,#192337,#151b2b);border:1px solid #445473;padding:clamp(.8rem,2.4vw,2rem);margin:1.6rem 0;border-radius:.7rem}
+.workerTitle{justify-content:space-between}.workerTitle .eyebrow{margin-top:0}
+.workerTitle h2{font-size:clamp(1.55rem,3vw,2.4rem);letter-spacing:-.045em;margin:.25rem 0 0}
+#circuit{border-block:1px solid #384765;margin:1.2rem 0;padding:1.5rem 5%;display:grid;grid-template-columns:minmax(0,1fr) minmax(1rem,1.5fr) minmax(0,1fr) minmax(1rem,1.5fr) minmax(0,1fr);background:radial-gradient(#43526c 1px, transparent 1px) 0 0/15px 15px}
+.device{display:flex;align-items:center;flex-direction:column;text-transform:uppercase;text-align:center;font:600 .92rem/1.6 ui-monospace,monospace;color:#c7bdff}
+.device span{color:#fff;background:#172136;padding:0 .2rem;text-transform:none}
+.device svg{display:block;width:88px;max-width:100%;fill:#192236;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.signal{stroke-width:4;stroke:#6fe9d1}
+.fault{display:none;stroke:#ff99a6;stroke-width:4}
+.wire{align-self:center;height:3px;background:repeating-linear-gradient(90deg,#7082a3 0 7px,transparent 7px 11px);transform:translateY(-1.5rem);position:relative}
+.wire i{position:absolute;top:-4px;left:0;width:11px;height:11px;background:#c7bdff;transform:rotate(45deg)}
+#ledger:not([data-phase=idle]) .store{color:#6fe9d1}
+#ledger:is([data-phase=lost],[data-phase=denied],[data-phase=blocked]) .chip{color:#ff99a6}
+#ledger:is([data-phase=lost],[data-phase=denied],[data-phase=blocked]) .pulse{display:none}
+#ledger:is([data-phase=lost],[data-phase=denied],[data-phase=blocked]) .fault{display:block}
+#ledger:is([data-phase=lost],[data-phase=denied],[data-phase=blocked]) #outcome{color:#ffb8bf}
+#ledger[data-phase=deduplicated] #outcome,#ledger[data-phase=deduplicated] .chip{color:#6fe9d1}
+#ledger #eventLog{font:.92rem/1.65 ui-monospace,monospace;padding-left:1.5em}
+#outcome{font-weight:700}
+#command{overflow-wrap:anywhere}
+#ledger details{border-top:1px solid #384765;border-bottom:0;padding-bottom:0}
+#workerControls #kill:disabled{display:none}
+#ledger[data-phase=idle] #clearWorker{display:none}
+#workerControls button:disabled{opacity:1;color:#a7b5cd;border-color:#59667a}
+@media(prefers-reduced-motion:no-preference){#ledger:not([data-phase=idle]) .wire i{animation:send .5s ease-out both}
+#ledger:not([data-phase=idle]) .chip+.wire i{animation-delay:.22s}
+@keyframes send{from{left:0}to{left:calc(100% - 11px)}}}
+@media(max-width:700px){#circuit{padding:1rem 0;grid-template-columns:1fr 6% 1fr 6% 1fr}.device{font-size:.74rem}.wire{transform:translateY(-1.1rem)}#ledger .toolbar,.toolbar{gap:.45rem}.toolbar button,#ledger .toolbar button{font-size:.88rem;padding-inline:.65rem}.device svg{max-width:68px}#ledger #eventLog{font-size:.8rem}}

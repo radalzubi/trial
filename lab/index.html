@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trial · Release control</title>
 <link rel="stylesheet" href="trial.css">
-<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="trial.js"></script>
+<script defer src="workflow.js"></script><script defer src="replay.js"></script><script defer src="data.js"></script><script defer src="crash.js"></script><script defer src="delivery.js"></script><script defer src="recovery.js"></script><script defer src="trial.js"></script>
 </head><body>
 <header><strong>◫ Trial</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a id="teach" href="https://radalzubi.github.io/radalzubi/imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
@@ -18,20 +18,63 @@
 <option value="actual">As supplied</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>
 </select></label>
 <label><input type="checkbox" id="guard"> Abstain on disagreements</label>
-<button id="rollback">Roll back to order-only</button></div>
+<button id="rollback">Roll back to order-only</button><button id="undoRollback" hidden>Undo rollback</button></div>
 <p id="summary" role="status"></p>
-<button id="find">Find a regression</button> <button id="share">Share replay</button>
+<div class="toolbar">
+<button id="find">Find a regression</button>
+<button id="openWorker" class="accent">Crash a worker ↓</button>
+<button id="share">Share replay</button></div>
 <label id="linkBox" hidden>Replay URL · includes synthetic examples and costs <input id="link" type="text" readonly></label>
 <div id="cohorts"></div>
 <div class="key"><span class="fix">+ Fixed</span><span class="regression">− Regression</span><span class="error">× Still wrong</span><span class="review">? Manual</span><span>· Still correct</span></div>
 <article id="trace" aria-live="polite"></article>
-<button id="flip">Flip the bill</button><p id="flipResult" role="status"></p>
+<div class="toolbar">
+<button id="flip">Flip the bill</button>
+<button id="other">Compare the other customer</button>
+<button id="inspectWorker">Retry this invoice ↓</button>
+</div>
+<p id="flipResult" role="status"></p>
+<section id="ledger" data-phase="idle" aria-label="Worker crash simulation">
+<div class="workerTitle"><div><div class="eyebrow">Fault injection · local run</div><h2>One bill. Two attempts.</h2></div>
+<label>Invoice <select id="invoice"></select></label></div>
+<p id="workerCase"></p>
+<div id="circuit" aria-hidden="true">
+  <div class="device"><svg viewBox="0 0 90 72"><path d="M22 7h35l13 13v45H22zM57 7v14h13M30 29h29M30 39h22M30 49h29"/><path class="signal" d="M43 58h15"/></svg>
+  <b id="intentLabel">Invoice</b><span id="sourceState"></span></div>
+  <div class="wire"><i></i></div>
+  <div class="device chip"><svg viewBox="0 0 90 72"><rect x="20" y="11" width="50" height="50" rx="4"/><path d="M29 4v7m11-7v7m11-7v7m11-7v7M29 61v7m11-7v7m11-7v7m11-7v7M13 20h7m-7 11h7m-7 11h7m-7 11h7M70 20h7m-7 11h7m-7 11h7m-7 11h7"/><path class="signal pulse" d="M27 38h9l4-13 8 23 4-10h11"/><path class="fault" d="M33 24l24 24m0-24L33 48"/></svg>
+  <b id="workerLabel">Worker</b><span id="workerState"></span></div>
+  <div class="wire"><i></i></div>
+  <div class="device store"><svg viewBox="0 0 90 72"><ellipse cx="45" cy="17" rx="28" ry="10"/><path d="M17 17v38a28 10 0 0 0 56 0V17M17 35a28 10 0 0 0 56 0"/><path class="signal" d="M31 54l7 2"/></svg>
+  <b id="writeCount">0 writes</b><span id="recordState"></span></div>
+</div>
+<div class="toolbar" id="workerControls">
+<button class="accent" id="kill">Crash after commit</button>
+<button id="retrySame" disabled>Retry unchanged</button>
+<button id="retryChanged" disabled>Change billed units</button>
+<button id="retryForeign" disabled>Switch customer</button>
+<button id="clearWorker">Reset run</button>
+</div>
+<p id="outcome" role="status"></p>
+<div id="receipt" hidden>
+<p id="difference"></p><ol id="eventLog"></ol>
+</div>
+<details><summary>See the exact intent and reproduce in SQLite</summary>
+<p id="execution"></p>
+<pre id="effects"></pre>
+<p>Save this workflow as workflow.v2.json in your local Trial checkout. The Python replay uses a real child process and the ERP’s designated d08 crash slot.</p>
+<code id="command"></code>
+<p><a href="https://github.com/radalzubi/trial/blob/main/lab/delivery.js">Browser ledger</a> ·
+<a href="https://github.com/radalzubi/trial/blob/main/replay_worker.py">SQLite reproduction</a> ·
+<a href="https://github.com/radalzubi/trial/blob/main/test_lab.py#L90">Failure tests</a></p>
+</details>
+</section>
 <p id="advice"></p>
 <fieldset><legend>Assumed cost per case · USD</legend>
 <label>Wrong clearance <input type="number" id="clear" min="0" max="100000" value="250" required></label>
 <label>Needless hold <input type="number" id="hold" min="0" max="100000" value="14" required></label>
 <label>Manual review <input type="number" id="review" min="0" max="100000" value="8" required></label></fieldset>
-<details><summary>Inspect the imported rule</summary><pre id="json"></pre></details>
+<details><summary>Inspect the imported rule</summary><button id="saveRule">Save workflow.v2.json</button><pre id="json"></pre></details>
 </section>
 <section class="experiments" aria-label="Independent failure demonstrations">
 <h2>Would +4 always equal 5%?</h2>
@@ -41,13 +84,13 @@
 <p role="status" id="limits"></p>
 <a href="https://github.com/radalzubi/trial/blob/main/EXTERNAL.md">Worked examples</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/vendor_check.py#L35-L41">Negative control</a>
-<h2>Can a retry write twice?</h2>
+<details><summary>Inspect a recorded SQLite crash in the original 30-day suite</summary>
 <p>Step through a recorded SQLite run of North's day 8, separate from your import. The worker dies after committing. A replay must find the same customer, invoice, revision and payload.</p>
 <button id="next">Replay crash</button> <button id="isolate">Try a different customer</button>
 <p id="log" role="status"></p>
 <p><a href="https://github.com/radalzubi/trial/blob/main/erp.py#L205-L225">Crash worker and retry</a> ·
 <a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L198-L239">Crash and isolation tests</a> ·
-<a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L246-L260">Session checks</a></p>
+<a href="https://github.com/radalzubi/trial/blob/main/test_trial.py#L246-L260">Session checks</a></p></details>
 </section>
 <details><summary>Scoring, scope and rollback</summary>
 <p>The public <a href="https://github.com/radalzubi/trial/blob/main/holdout.json">24-case holdout</a> has two frozen labels per case. Matching demonstration quantities are excluded. The file's tenant receives the actual evaluation. The other row applies only the policy and allowance to public fixtures as a hypothetical comparison. No tenant access is granted.</p>

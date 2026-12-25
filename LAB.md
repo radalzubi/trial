@@ -37,3 +37,23 @@ The crash viewer steps through captured events from the day-8 SQLite child-proce
 With full Git history, Imprint checked out beside Trial, Chromium and Python Playwright, run `python lab_check.py`. Optionally set CHROMIUM to its executable path. Assets are intercepted from the local checkouts in an offline browser context. The test covers touch at 320/390 px and keyboard activation at 1024/1440 px, reduced motion, viewport overflow, replay URLs, export/import, invalidation, correction, reversals, regression search, costs, abstention, rollback, crash and isolation. Keyboard targeting uses programmatic focus, so this check cannot prove tab order or screen reader behavior.
 
 On this shared Linux host, Chromium 156 took 3.05 ms median at 3df08c0 and 3.20 ms after these additions for 48-case redraw plus layout at 1440 px. Each series drops five warmups and uses 20 samples. These measurements vary with load and exclude navigation, network and painting.
+
+## Crash the supplied rule
+
+Select an invoice in either cohort, then **Crash a worker**. The browser always runs the supplied contract for its named customer, even while you compare a different policy or the other cohort. Changing the invoice clears the short-lived ledger. Keeping the same invoice preserves it across changes to costs, hypothetical policies and cohort labels.
+
+1. **Crash after commit** starts a local Web Worker. Its only inputs are a copy of the validated workflow, the selected invoice ID and four quantities. The worker receives no expected labels. It proposes a decision. A separate page-owned ledger records one matching intent, then the page terminates the worker before sending confirmation. A blocked worker environment falls back to an explicitly labeled in-thread simulation.
+2. **Retry unchanged** starts a fresh worker. A matching request reads the prior decision and records no second effect. **Change billed units** alters the request by one. Even if the resulting decision is identical, the ledger rejects the changed payload. **Switch customer** probes the same invoice outside the original scope. No extra customer state is available to the worker.
+3. Compare the proposed and stored fields under the diagram. The write counter counts simulated decisions only. No payment occurs. Page memory survives a worker restart, but not a reload or reset. A shared link recreates the original commit and the most recently selected retry path. It carries neither stored records nor an approval. Earlier attempts and wall-clock timing are excluded.
+4. **Roll back** compares the previous order-only policy. **Undo rollback** restores the candidate and abstention setting. Toggle the other cohort on the same invoice to see why an identical decision can have opposite consequences.
+
+For a real SQLite commit and child process exit, save the synthetic workflow in the rule inspector and run the following locally.
+
+```sh
+python3 -B -S replay_worker.py workflow.v2.json --case h01
+python3 -B -S -m unittest test_lab -v
+```
+
+The [Python reproduction](replay_worker.py) uses the ERP's designated d08 fault-injection slot. It copies the selected held-out line into that slot, retaining the imported policy, allowance, revision and customer. The parent verifies exit 86 and a committed decision, then retries with the original key, changed bill and different customer. It reopens SQLite and checks that exactly the initial decision remains. Teaching overlap and unknown fixture IDs fail closed.
+
+[Browser delivery](lab/delivery.js) uses structured field equality in an isolated run. [SQLite delivery](erp.py) uses a durable outbox and stored fingerprints. Both are tested on synthetic data. The parity test checks all 24 invoices, two tenants, two policies and 0/2/20 allowances in JavaScript, then runs 12 equivalent h01 child-process experiments. The 30-day crash capture remains available separately. This single-machine demonstration does not model distributed transaction guarantees, payment authorization or external supplier delivery.
