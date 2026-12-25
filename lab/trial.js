@@ -3,6 +3,7 @@ const el = id=>document.getElementById(id);
 const usd = n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 const symbols={fix:"+",regression:"−",error:"×",review:"?",same:"·"};
 let rule, selected, generation=0;
+if (/\/trial\/(index\.html)?$/.test(location.pathname)) el("teach").href="../imprint/index.html";
 
 function display() {
   el("linkBox").hidden=true;
