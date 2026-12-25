@@ -8,7 +8,9 @@ function receiptStore() {
   function balance(state) {
     const received=Object.values(state.receipts).reduce((sum,q)=>sum+q,0);
     const reserved=Object.values(state.claims).reduce((n,x)=>n+(x.status==="reserved"?x.qty:0),0);
-    check(reserved<=received && received<=state.ordered,"Receipt balance mismatch.");
+    const receiptsAgree = state.revision===Object.keys(state.receipts).length;
+    const bounded = reserved>=0 && reserved<=received && received<=state.ordered;
+    check(receiptsAgree && bounded,"Receipt balance mismatch.");
     return {received,reserved,free:received-reserved};
   }
   function transition(state,request) {
@@ -17,6 +19,7 @@ function receiptStore() {
     check(Number.isInteger(qty)&&qty>=1&&qty<=96,"Bad quantity.");
     check(Number.isInteger(version)&&version>0,"Bad version.");
     check(Number.isInteger(revision)&&revision>0,"Bad receipt revision.");
+    check(revision<=state.revision,"Future receipt revision.");
     let status;
     if(action==="receive") {
       check(id==="second","Unexpected delivery.");
@@ -35,7 +38,9 @@ function receiptStore() {
       if(old) {
         if(version===old.version) {
           check(old.qty===qty,"Same invoice, changed payload.");
-          if(old.status==="reserved" || old.seen===state.revision) return "replayed";
+          // A peer's smaller amendment can release cartons without a new receipt.
+          const stillWaiting=old.seen===state.revision && qty>free;
+          if(old.status==="reserved" || stillWaiting) return "replayed";
         } else check(version===old.version+1,"Stale or skipped version.");
         if(old.status==="reserved") {
           free+=old.qty;
@@ -79,7 +84,7 @@ function receiptStore() {
       };
     });
   }
-  return {transact,balance,empty};
+  return {transact,balance,empty,transition};
 }
 const ReceiptBook=receiptStore();
 
@@ -120,3 +125,5 @@ async function dispatchReservations(jobs) {
     URL.revokeObjectURL(url);
   }
 }
+
+if(typeof module!=="undefined") module.exports=receiptStore;

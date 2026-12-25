@@ -7,8 +7,9 @@ const Replay = (() => {
     if (![costs.clear,costs.hold,costs.review].every(n=>Number.isInteger(n)&&n>=0&&n<=100000))
       throw Error("Enter whole dollar costs from 0 to 100,000.");
     if (!["north","south"].includes(tenant)) throw Error("Unknown cohort");
-    const policy = {actual:w, order:baseline, receipt}[challenger];
-    if (!policy) throw Error("Unknown policy");
+    const policies={actual:w, order:baseline, receipt};
+    if (!Object.hasOwn(policies,challenger)) throw Error("Unknown policy");
+    const policy=policies[challenger];
     const training = new Set(w.examples.map(contract.key));
     const rows = data.filter(x=>!training.has(contract.key(x))).map(x=>{
       const before = contract.decide(baseline,x);
@@ -33,6 +34,7 @@ const Replay = (() => {
     return {fixed,percent,byUnits:billed<=fixed?"clear":"hold",byRate:billed<=percent?"clear":"hold"};
   }
   function opposite(policy,x) {
+    if(!contract.valid(x)||x.received===null||x.returned===null) return null;
     const limit=(policy.policy==="two_way"?x.ordered:Math.min(x.ordered,x.received-x.returned))+policy.tolerance;
     const bill=x.billed>limit?limit:limit+1;
     if(bill<1||bill>1000000) return null;

@@ -67,6 +67,9 @@ assert.equal(score("north","actual",true).pass,false);
 assert.equal(compare(rule,data,"south",{...costs,hold:0}).pass,false);
 assert.throws(()=>compare(rule,data,"south",{...costs,hold:-1}));
 assert.throws(()=>compare(rule,data,"other",costs));
+assert.throws(()=>compare(rule,data,"north",costs,"constructor"));
+assert.equal(opposite(rule,{...data[0],received:null}),null);
+assert.equal(opposite(rule,{...data[0],returned:null}),null);
 for(const x of data) for(const policy of ["two_way","three_way"]) for(let tolerance=0;tolerance<=20;tolerance++){
   const w = {policy,tolerance}, y=opposite(w,x);
   if(y===null) {assert.equal(x.received-x.returned+tolerance,0);continue;}

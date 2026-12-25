@@ -54,7 +54,12 @@ if __name__=="__main__":
               await reject(()=>tx({...a,qty:31}));
               await reject(()=>tx({...a,version:3}));
               await reject(()=>tx({...a,version:2,qty:34}));
+              const b={...a,id:"B",qty:1};
+              verify((await tx(b)).status==="waiting");
               verify((await tx({...a,version:2,qty:31})).reserved===31);
+              verify((await tx(b)).status==="reserved");
+              verify((await tx(b)).reserved===32);
+              await reject(()=>tx({...b,revision:9}));
               await reject(()=>tx(a));
               const receive={action:'receive',qty:32,id:'second',revision:1};
               await reject(()=>tx(receive,true));

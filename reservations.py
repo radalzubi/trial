@@ -50,10 +50,13 @@ class Ledger:
     def _read(self, db):
         t=(self.tenant,)
         r, rev=db.execute("SELECT received,revision FROM orders WHERE tenant=?",t).fetchone()
-        total=db.execute("SELECT SUM(qty) FROM receipts WHERE tenant=?",t).fetchone()[0]
+        total, count = db.execute(
+            "SELECT SUM(qty),COUNT(*) FROM receipts WHERE tenant=?", t).fetchone()
         claims=db.execute("SELECT id,qty,version,seen,status FROM invoices WHERE tenant=? ORDER BY id",t).fetchall()
         held=sum(q for _,q,_,_,s in claims if s=="reserved")
-        if not (0<=held<=r<=96 and total==r):
+        # Conservation: each receipt contributes once, and no two reservations
+        # together may consume more cartons than the customer has received.
+        if not (0 <= held <= r <= 96 and total == r and rev == count):
             raise ValueError("Receipt balance mismatch")
         if any(seen>rev for _,_,_,seen,_ in claims):
             raise ValueError("Invoice saw a future receipt")
@@ -77,6 +80,8 @@ class Ledger:
     def receive(self,tenant,key,qty,revision):
         self._validate(key,qty,revision)
         with self.transaction(tenant) as db:
+            if revision > self._read(db)["revision"]:
+                raise ValueError("Future receipt revision")
             prior=db.execute("SELECT qty FROM receipts WHERE tenant=? AND id=?",(tenant,key)).fetchone()
             if prior:
                 if prior!=(qty,): raise ValueError("Receipt ID reused")
@@ -96,12 +101,17 @@ class Ledger:
             state=self._read(db)
             prior=db.execute("SELECT qty,version,seen,status FROM invoices WHERE tenant=? AND id=?",
                              (tenant,key)).fetchone()
+            if revision > state["revision"]:
+                raise ValueError("Future receipt revision")
             available=state["available"]
             if prior:
                 old, v, seen, status=prior
                 if version==v:
                     if old!=qty: raise ValueError("Changed payload under same ID and version")
-                    if status=="reserved" or seen==state["revision"]:
+                    # A committed decision is immutable for this invoice version.
+                    # A waiting invoice may now fit if a peer reduced its claim.
+                    still_waiting = seen == state["revision"] and qty > available
+                    if status == "reserved" or still_waiting:
                         return "replayed"
                 elif version!=v+1:
                     raise ValueError("Stale or skipped invoice version")
